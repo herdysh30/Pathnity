@@ -6,35 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('vacancies', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->foreignId('category_id')->constrained('categories', 'id');
-            $table->foreignId('types_id')->constrained('types', 'id');
+            $table->foreignId('category_id')->constrained('categories', 'id')->cascadeOnDelete();
+            $table->foreignId('types_id')->constrained('types', 'id')->cascadeOnDelete();
             $table->integer('salary')->nullable();
             $table->integer('numberofworker');
-            $table->string('description');
-            $table->boolean('status')->default(1);
+            $table->string('location')->nullable();
+            $table->text('description');
+            $table->boolean('status')->default(1)->index();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        // Hapus foreign key relasi types_id dan category_id
-        Schema::table('vacancies', function (Blueprint $table) {
-            $table->dropForeign(['types_id']);
-            $table->dropForeign(['category_id']);
-        });
-
-        Schema::dropIfExists('vacancies'); // Hapus tabel vacancies
+        Schema::dropIfExists('vacancies');
     }
 };

@@ -1,96 +1,33 @@
-<x-layout>
-    <h1 class="text-4xl font-bold dark:text-white mt-24 px-12">Active Vacancies</h1>
-    <div class="bg-white rounded-lg shadow-2xl p-4 mt-5 h-auto mx-12">
-        <!-- Karyawan Pending Section -->
-        <div class="overflow-x-auto shadow-md sm:rounded-lg">
-            <table class="w-full text-sm text-left text-gray-500 dark-mode:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark-mode:bg-gray-700 dark-mode:text-gray-400">
-                    <tr>
-                        <th scope="col" class="px-6 py-3">
-                            Title
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Category
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Type
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Salary
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Number of Worker
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Description
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Aksi
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="bg-white border-b dark-mode:bg-gray-800 dark-mode:border-gray-700">
-                        <td class="px-6 py-4">
-                            Human Resouches
-                        </td>
-                        <td class="px-6 py-4">
-                            Social
-                        </td>
-                        <td class="px-6 py-4">
-                            Fulltime
-                        </td>
-                        <td class="px-6 py-4">
-                            Rp. 12.000.000
-                        </td>
-                        <td class="px-6 py-4">
-                            10
-                        </td>
-                        <td class="px-6 py-4">
-                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Similique, hic harum quas veniam error assumenda magnam repudiandae itaque dicta necessitatibus sapiente nesciunt eligendi voluptatem culpa. Distinctio tempore quidem accusantium ad.
-                        </td>
-                        <td class="px-6 py-4 flex space-x-2">
-                            <button class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded accept-button" data-id="1">
-                                Detail
-                            </button>
-                            <button class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded reject-button" data-id="1">
-                                Delete
-                            </button>
-                        </td>
-                    </tr>
-                    <!-- Tambahkan baris lainnya di sini -->
-                </tbody>
-                <tbody>
-                    <tr class="bg-white border-b dark-mode:bg-gray-800 dark-mode:border-gray-700">
-                        <td class="px-6 py-4">
-                            FullStack Developer
-                        </td>
-                        <td class="px-6 py-4">
-                            Technology
-                        </td>
-                        <td class="px-6 py-4">
-                            Online, Fulltime
-                        </td>
-                        <td class="px-6 py-4">
-                            Rp. 22.000.000
-                        </td>
-                        <td class="px-6 py-4">
-                            1
-                        </td>
-                        <td class="px-6 py-4">
-                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aperiam, voluptatem pariatur minima id cumque recusandae itaque placeat labore quod nihil earum ipsum. Nobis id est, asperiores deleniti ad eveniet enim.
-                        </td>
-                        <td class="px-6 py-4 flex space-x-2">
-                            <button class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded accept-button" data-id="1">
-                                Detail
-                            </button>
-                            <button class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded reject-button" data-id="1">
-                                Delete
-                            </button>
-                        </td>
-                    </tr>
-                    <!-- Tambahkan baris lainnya di sini -->
-                </tbody>
-            </table>
+<x-layout title="Semua Lowongan Aktif — Pathnity">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <a href="{{ route('dashorg.index') }}" class="text-sm font-semibold text-brand-blue hover:text-brand-orange">&larr; Dashboard Organizer</a>
+                <h1 class="text-2xl font-bold text-slate-900 mt-1">Lowongan Aktif</h1>
+            </div>
+            <a href="{{ route('vacancies.create') }}" class="px-4 py-2 rounded-xl bg-brand-orange text-white text-sm font-semibold">+ Buat Lowongan</a>
         </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            @forelse ($vacancies as $vacancy)
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900">{{ $vacancy->title }}</h3>
+                        <p class="text-xs text-slate-500 mt-1">{{ $vacancy->category?->name }} &bull; {{ $vacancy->type?->name }}</p>
+                        <p class="text-sm text-brand-blue font-semibold mt-2">{{ $vacancy->applications_count }} Pelamar</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+                        <a href="{{ route('dashorg.seeApplicants', $vacancy->id) }}" class="text-xs font-semibold text-brand-orange hover:underline">Lihat Pelamar</a>
+                        <a href="{{ route('vacancies.edit', $vacancy->id) }}" class="text-xs font-semibold text-brand-navy hover:underline">Edit</a>
+                    </div>
+                </div>
+            @empty
+                <div class="md:col-span-3">
+                    <x-empty-state title="Belum ada lowongan aktif" />
+                </div>
+            @endforelse
+        </div>
+
+        <div>{{ $vacancies->links() }}</div>
+    </div>
 </x-layout>

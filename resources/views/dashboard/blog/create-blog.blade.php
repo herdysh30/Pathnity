@@ -1,73 +1,47 @@
-<x-dashboard.layout>
-    <div class="p-4 sm:ml-64">
-        <div class="p-4 bg-white rounded-lg mt-14">
-            <div class="container mx-auto my-5">
-                <form class="max-w-sm mx-auto" action="{{ route('create.store') }}" method="POST"
-                    enctype="multipart/form-data">
-                    @csrf
-                    <div class="mb-5">
-                        <label for="title"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Title</label>
-                        <input type="text" id="title" name="title"
-                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                            required />
-                    </div>
-                    <div class="mb-5">
-                        <label for="slug"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Slug</label>
-                        <input type="text" id="slug" name="slug"
-                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                            {{-- readonly --}} required />
-                    </div>
-                    <div class="mb-5">
-                        <label for="author"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Author</label>
-                        <input type="text" id="author" name="author"
-                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                            required />
-                    </div>
-                    <div class="mb-5">
-                        <label for="categories"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Select Category</label>
-                        <select id="categories" name="category_id"
-                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-5">
-                        <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
-                            for="user_avatar">Upload file</label>
-                        <input
-                            class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
-                            aria-describedby="user_avatar_help" id="user_avatar" type="file" name="image">
-                        {{-- <div class="mt-1 text-sm text-gray-500 dark:text-gray-300" id="user_avatar_help">A profile
-                            picture is useful to confirm your are logged into your account</div> --}}
-                    </div>
-                    <input id="description" type="hidden" name="description" value="">
-                    <span>Description</span>
-                    <trix-editor input="description"></trix-editor>
-                    <button type="submit"
-                        class="mt-10 text-black bg-[#FFA629] hover:bg-[#FFA629] focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Submit</button>
-                </form>
-            </div>
+<x-dashboard.layout title="Buat Artikel Blog — Pathnity Admin">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-xl font-bold text-slate-900">Buat Artikel Blog Baru</h1>
+            <a href="{{ route('blogs.index') }}" class="text-sm text-brand-blue hover:underline">&larr; Kembali</a>
         </div>
+
+        <form action="{{ route('create.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Judul *</label>
+                <input type="text" id="title" name="title" value="{{ old('title') }}" required class="w-full rounded-xl border-slate-300 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Slug *</label>
+                <input type="text" id="slug" name="slug" value="{{ old('slug') }}" required class="w-full rounded-xl border-slate-300 text-sm bg-slate-50">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Penulis *</label>
+                    <input type="text" name="author" value="{{ old('author', auth('web')->user()->full_name) }}" required class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                    <select name="category_id" required class="w-full rounded-xl border-slate-300 text-sm">
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" {{ (string) old('category_id') === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Gambar Cover</label>
+                <input type="file" name="image" accept="image/*" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Konten</label>
+                <input id="description" type="hidden" name="description" value="{{ old('description') }}">
+                <trix-editor input="description" class="trix-content rounded-xl border-slate-300 min-h-[200px]"></trix-editor>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <a href="{{ route('blogs.index') }}" class="px-4 py-2 rounded-xl border text-sm text-slate-600">Batal</a>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-brand-orange text-white text-sm font-semibold">Publikasikan</button>
+            </div>
+        </form>
     </div>
-
-    <script>
-        const title = document.querySelector('#title');
-        const slug = document.querySelector('#slug');
-
-        title.addEventListener('change', function() {
-            fetch("{{ route('blogs.checkSlug') }}?title=" + encodeURIComponent(title.value))
-                .then(response => response.json())
-                .then(data => slug.value = data.slug)
-                .catch(error => console.error('Error:', error));
-        });
-
-        document.addEventListener('trix-file-accept', (e) => {
-            e.preventDefault()
-        })
-    </script>
 </x-dashboard.layout>

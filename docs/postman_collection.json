@@ -1,0 +1,630 @@
+{
+  "info": {
+    "_postman_id": "connect-11-backend-collection",
+    "name": "Connect-11 Backend API & Routes",
+    "description": "Dokumentasi endpoint dan route backend untuk aplikasi Laravel Connect-11. Menggunakan session/cookie authentication (web & organizer guard) serta CSRF token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "csrf_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Public & Search",
+      "item": [
+        {
+          "name": "Home Page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/"
+          }
+        },
+        {
+          "name": "Search Vacancies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/search/vacancies?q=&category=&type=&location=",
+              "host": ["{{base_url}}"],
+              "path": ["search", "vacancies"],
+              "query": [
+                { "key": "q", "value": "", "description": "Kata kunci pencarian" },
+                { "key": "category", "value": "", "description": "ID/slug kategori" },
+                { "key": "type", "value": "", "description": "ID/slug tipe pekerjaan" },
+                { "key": "location", "value": "", "description": "Lokasi" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Vacancy Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/search/vacancies/:id"
+          }
+        },
+        {
+          "name": "List Blogs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/blogs"
+          }
+        },
+        {
+          "name": "Blog Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/blog/:blog"
+          }
+        },
+        {
+          "name": "Public User Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/profile/:id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Locations API",
+      "item": [
+        {
+          "name": "Get Provinces",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/locations/provinces"
+          }
+        },
+        {
+          "name": "Get Cities",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/locations/cities?province_id=32",
+              "host": ["{{base_url}}"],
+              "path": ["api", "locations", "cities"],
+              "query": [{ "key": "province_id", "value": "32" }]
+            }
+          }
+        },
+        {
+          "name": "Get Districts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/locations/districts?city_id=3273",
+              "host": ["{{base_url}}"],
+              "path": ["api", "locations", "districts"],
+              "query": [{ "key": "city_id", "value": "3273" }]
+            }
+          }
+        },
+        {
+          "name": "Get Location Name",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/locations/name?code=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "locations", "name"],
+              "query": [{ "key": "code", "value": "" }]
+            }
+          }
+        },
+        {
+          "name": "Search Locations (Autocomplete)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/locations/search?q=bandung",
+              "host": ["{{base_url}}"],
+              "path": ["api", "locations", "search"],
+              "query": [{ "key": "q", "value": "bandung" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Auth & Guest",
+      "item": [
+        {
+          "name": "Login (User / Organizer / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "email", "value": "user@example.com", "type": "text" },
+                { "key": "password", "value": "password", "type": "text" }
+              ]
+            },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "first_name", "value": "John", "type": "text" },
+                { "key": "last_name", "value": "Doe", "type": "text" },
+                { "key": "email", "value": "john@example.com", "type": "text" },
+                { "key": "password", "value": "password123", "type": "text" },
+                { "key": "password_confirmation", "value": "password123", "type": "text" }
+              ]
+            },
+            "url": "{{base_url}}/register"
+          }
+        },
+        {
+          "name": "Register Organizer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "name", "value": "PT Contoh Maju", "type": "text" },
+                { "key": "email", "value": "hr@contoh.com", "type": "text" },
+                { "key": "password", "value": "password123", "type": "text" },
+                { "key": "password_confirmation", "value": "password123", "type": "text" }
+              ]
+            },
+            "url": "{{base_url}}/register-organizer"
+          }
+        },
+        {
+          "name": "OAuth Redirect (Google/Facebook)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/redirect/google"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Notifications (Auth: web / organizer)",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/notifications"
+          }
+        },
+        {
+          "name": "Mark All As Read",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/notifications/read-all"
+          }
+        },
+        {
+          "name": "Mark Notification As Read",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/notifications/:id/read"
+          }
+        },
+        {
+          "name": "Delete Notification",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/notifications/:id"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. User / Job Seeker (Auth: web)",
+      "item": [
+        {
+          "name": "Complete Registration",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/register-complete"
+          }
+        },
+        {
+          "name": "Apply Vacancy",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "cover_letter", "value": "Saya tertarik melamar posisi ini.", "type": "text" },
+                { "key": "resume", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{base_url}}/vacancies/:vacancy/apply"
+          }
+        },
+        {
+          "name": "List My Careers / Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/careers"
+          }
+        },
+        {
+          "name": "Career / Application Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/career/:application"
+          }
+        },
+        {
+          "name": "Update Profile Header",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/profile/items/header"
+          }
+        },
+        {
+          "name": "Store Experience",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "title", "value": "Backend Developer", "type": "text" },
+                { "key": "company", "value": "PT Tech", "type": "text" },
+                { "key": "start_date", "value": "2024-01-01", "type": "text" }
+              ]
+            },
+            "url": "{{base_url}}/profile/items/experiences"
+          }
+        },
+        {
+          "name": "Update Experience",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/profile/items/experiences/:experience"
+          }
+        },
+        {
+          "name": "Delete Experience",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/profile/items/experiences/:experience"
+          }
+        },
+        {
+          "name": "Store Education",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/profile/items/educations"
+          }
+        },
+        {
+          "name": "Update Education",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/profile/items/educations/:education"
+          }
+        },
+        {
+          "name": "Delete Education",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/profile/items/educations/:education"
+          }
+        },
+        {
+          "name": "Store Skill",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "name", "value": "Laravel", "type": "text" },
+                { "key": "level", "value": "Intermediate", "type": "text" }
+              ]
+            },
+            "url": "{{base_url}}/profile/items/skills"
+          }
+        },
+        {
+          "name": "Delete Skill",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/profile/items/skills/:skill"
+          }
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/edit-setting"
+          }
+        },
+        {
+          "name": "Change User Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/change-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Organizer (Auth: organizer)",
+      "item": [
+        {
+          "name": "Organizer Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashorg"
+          }
+        },
+        {
+          "name": "List Workers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashorg/workers"
+          }
+        },
+        {
+          "name": "Active Vacancies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashorg/active-vacancies"
+          }
+        },
+        {
+          "name": "Waiting Applicants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashorg/waiting"
+          }
+        },
+        {
+          "name": "Fire Worker",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/dashorg/workers/:application/fire"
+          }
+        },
+        {
+          "name": "Create Vacancy",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/vacancies"
+          }
+        },
+        {
+          "name": "Update Vacancy",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/vacancies/:vacancy"
+          }
+        },
+        {
+          "name": "Delete Vacancy",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/vacancies/:vacancy"
+          }
+        },
+        {
+          "name": "Toggle Vacancy Status",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/vacancies/:vacancy/toggle-status"
+          }
+        },
+        {
+          "name": "See Applicants for Vacancy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashorg/see-applicants/:vacancy"
+          }
+        },
+        {
+          "name": "Show Applicant Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/applicants/profile/:id"
+          }
+        },
+        {
+          "name": "Update Applicant Status",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/applicant/:application/status/:status"
+          }
+        },
+        {
+          "name": "Set Interview Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "interview_message", "value": "Jadwal interview hari Senin jam 10.00 WIB.", "type": "text" }
+              ]
+            },
+            "url": "{{base_url}}/applicants/:application/interview"
+          }
+        },
+        {
+          "name": "Set Accept Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "accept_message", "value": "Selamat! Anda diterima.", "type": "text" }
+              ]
+            },
+            "url": "{{base_url}}/applicants/:application/accept"
+          }
+        },
+        {
+          "name": "Update Organizer Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/edit-organizer"
+          }
+        },
+        {
+          "name": "Change Organizer Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/change-password-org"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Admin (Middleware: admin, Prefix: /dashboard)",
+      "item": [
+        {
+          "name": "Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashboard"
+          }
+        },
+        {
+          "name": "Users CRUD - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashboard/users"
+          }
+        },
+        {
+          "name": "Users CRUD - Store",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }],
+            "url": "{{base_url}}/dashboard/users"
+          }
+        },
+        {
+          "name": "Organizers CRUD - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashboard/organizer"
+          }
+        },
+        {
+          "name": "Organizers PDF Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashboard/pdf-report"
+          }
+        },
+        {
+          "name": "Vacancies - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashboard/vacancies"
+          }
+        },
+        {
+          "name": "Categories - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashboard/categories"
+          }
+        },
+        {
+          "name": "Types - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashboard/types"
+          }
+        },
+        {
+          "name": "Blogs - List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/dashboard/blogs"
+          }
+        }
+      ]
+    }
+  ]
+}

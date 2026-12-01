@@ -16,6 +16,20 @@ class OrganizerSeeder extends Seeder
     {
         $organizers = [
             [
+                'organization_name' => 'PT. Pathnity Tech Indonesia',
+                'username' => 'pathnitytech',
+                'phone_number' => '081234567890',
+                'website' => 'https://pathnity.com',
+                'position' => 'HRD',
+                'tax_id' => '01.234.567.8-901.000',
+                'address' => 'Bandung, Jawa Barat',
+                'description' => 'Perusahaan teknologi yang berfokus pada pengembangan talenta dan platform karier di Indonesia.',
+                'email' => 'organizer@pathnity.test',
+                'password' => bcrypt('password'),
+                'role' => 1,
+                'remember_token' => Str::random(10),
+            ],
+            [
                 'organization_name' => 'PT. Pertamina',
                 'username' => 'pertamina',
                 'phone_number' => '081234567890',

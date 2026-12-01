@@ -1,104 +1,98 @@
-// Mendapatkan elemen select
-const provinceSelect = document.getElementById("province-select");
-const citySelect = document.getElementById("city-select");
-const districtSelect = document.getElementById("district-select");
-const addressField = document.getElementById("address"); // Field untuk menampilkan alamat
+document.addEventListener("DOMContentLoaded", () => {
+    const provinceSelect = document.getElementById("province-select");
+    const citySelect = document.getElementById("city-select");
+    const districtSelect = document.getElementById("district-select");
+    if (!provinceSelect || !citySelect || !districtSelect) return;
 
-let provinceName = "";
-let cityName = "";
-let districtName = "";
+    const hiddenProvince = document.getElementById("hidden-province");
+    const hiddenCity = document.getElementById("hidden-city");
+    const hiddenDistrict = document.getElementById("hidden-district");
+    const addressField = document.getElementById("address");
 
-// Fetch data provinsi dari backend
-fetch("/api/locations/provinces")
-    .then((response) => response.json())
-    .then((data) => {
-        console.log(data); // Debugging: Cek data yang diterima dari API
+    let provinceName = "";
+    let cityName = "";
+    let districtName = "";
 
-        // Mengisi dropdown provinsi
-        if (data && Array.isArray(data)) {
+    const updateAddress = () => {
+        if (addressField) {
+            addressField.value = [districtName, cityName, provinceName].filter(Boolean).join(", ");
+        }
+    };
+
+    fetch("/api/locations/provinces")
+        .then((res) => res.json())
+        .then((data) => {
+            if (!Array.isArray(data)) return;
             data.forEach((province) => {
                 const option = document.createElement("option");
                 option.value = province.id;
                 option.textContent = province.name;
                 provinceSelect.appendChild(option);
             });
+        })
+        .catch(() => {});
+
+    provinceSelect.addEventListener("change", function () {
+        const selectedProvince = this.value;
+        provinceName = selectedProvince ? this.options[this.selectedIndex].text : "";
+        cityName = "";
+        districtName = "";
+
+        if (hiddenProvince) hiddenProvince.value = provinceName;
+        if (hiddenCity) hiddenCity.value = "";
+        if (hiddenDistrict) hiddenDistrict.value = "";
+
+        citySelect.innerHTML = '<option value="">Select Regency</option>';
+        districtSelect.innerHTML = '<option value="">Select District</option>';
+
+        if (selectedProvince) {
+            fetch(`/api/locations/cities?province_id=${encodeURIComponent(selectedProvince)}`)
+                .then((res) => res.json())
+                .then((cities) => {
+                    if (!Array.isArray(cities)) return;
+                    cities.forEach((city) => {
+                        const option = document.createElement("option");
+                        option.value = city.id;
+                        option.textContent = city.name;
+                        citySelect.appendChild(option);
+                    });
+                })
+                .catch(() => {});
         }
-    })
-    .catch((error) => {
-        console.error("Error fetching provinces:", error);
+        updateAddress();
     });
 
-// Event listener untuk memilih provinsi
-provinceSelect.addEventListener("change", function () {
-    const selectedProvince = this.value;
-    provinceName = this.options[this.selectedIndex].text;
+    citySelect.addEventListener("change", function () {
+        const selectedCity = this.value;
+        cityName = selectedCity ? this.options[this.selectedIndex].text : "";
+        districtName = "";
 
-    // Update hidden input dengan nama provinsi
-    document.getElementById("hidden-province").value = provinceName;
+        if (hiddenCity) hiddenCity.value = cityName;
+        if (hiddenDistrict) hiddenDistrict.value = "";
 
-    // Reset kota dan kecamatan
-    citySelect.innerHTML = '<option value="">Select Regency</option>';
-    districtSelect.innerHTML = '<option value="">Select District</option>';
+        districtSelect.innerHTML = '<option value="">Select District</option>';
 
-    if (selectedProvince) {
-        fetch(`/api/locations/cities?province_id=${selectedProvince}`)
-            .then((response) => response.json())
-            .then((cities) => {
-                cities.forEach((city) => {
-                    const option = document.createElement("option");
-                    option.value = city.id;
-                    option.textContent = city.name;
-                    citySelect.appendChild(option);
-                });
-            });
-    }
-    updateAddress();
+        if (selectedCity) {
+            fetch(`/api/locations/districts?city_id=${encodeURIComponent(selectedCity)}`)
+                .then((res) => res.json())
+                .then((districts) => {
+                    if (!Array.isArray(districts)) return;
+                    districts.forEach((district) => {
+                        const option = document.createElement("option");
+                        option.value = district.id;
+                        option.textContent = district.name;
+                        districtSelect.appendChild(option);
+                    });
+                })
+                .catch(() => {});
+        }
+        updateAddress();
+    });
+
+    districtSelect.addEventListener("change", function () {
+        const selectedDistrict = this.value;
+        districtName = selectedDistrict ? this.options[this.selectedIndex].text : "";
+        if (hiddenDistrict) hiddenDistrict.value = districtName;
+        updateAddress();
+    });
 });
-
-// Event listener untuk memilih kota
-citySelect.addEventListener("change", function () {
-    const selectedCity = this.value;
-    cityName = this.options[this.selectedIndex].text;
-
-    // Update hidden input dengan nama kota
-    document.getElementById("hidden-city").value = cityName;
-
-    // Reset kecamatan
-    districtSelect.innerHTML = '<option value="">Select District</option>';
-    if (selectedCity) {
-        fetch(`/api/locations/districts?city_id=${selectedCity}`)
-            .then((response) => response.json())
-            .then((districts) => {
-                districts.forEach((district) => {
-                    const option = document.createElement("option");
-                    option.value = district.id;
-                    option.textContent = district.name;
-                    districtSelect.appendChild(option);
-                });
-            });
-    }
-    updateAddress();
-});
-
-// Event listener untuk memilih kecamatan
-districtSelect.addEventListener("change", function () {
-    const selectedDistrict = this.value;
-    districtName = this.options[this.selectedIndex].text;
-
-    // Update hidden input dengan nama kecamatan
-    document.getElementById("hidden-district").value = districtName;
-
-    updateAddress();
-});
-
-// Fungsi untuk memperbarui alamat di field text
-function updateAddress() {
-    const fullAddress = [provinceName, cityName, districtName]
-        .filter(Boolean)
-        .join(", ");
-    const addressField = document.getElementById("address");
-
-    if (addressField) {
-        addressField.value = fullAddress; // Tampilkan alamat lengkap di field
-    }
-}

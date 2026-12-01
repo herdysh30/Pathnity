@@ -2,49 +2,41 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Vacancies;
 use App\Models\Application;
+use Illuminate\Support\Facades\Auth;
 
 class CareerController extends Controller
 {
     public function index()
     {
-        $user = Auth::user();
+        $user = Auth::guard('web')->user();
 
-        if (!$user) {
-            return view('career.career')->with('authError', true);
-        }
-
-        // Fetch data based on status
-        $myCareer = Vacancies::whereHas('applications', function ($query) use ($user) {
-            $query->where('user_id', $user->id)
-                ->where('status', 'accepted');
-        })->where('status', 0)
+        $myCareer = Application::with(['vacancy.organizer', 'vacancy.category', 'vacancy.type'])
+            ->where('user_id', $user->id)
+            ->where('status', 'accepted')
+            ->latest()
             ->get();
 
-        $waiting = Vacancies::with(['applications' => function ($query) use ($user) {
-            $query->where('user_id', $user->id)
-                ->whereIn('status', ['pending', 'interview', 'accepted'])
-                ->select('id', 'vacancy_id', 'user_id', 'status');
-        }])
-            ->where('status', 1) 
-            ->whereHas('applications', function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->whereIn('status', ['pending', 'interview', 'accepted']);
-            })->get();
+        $waiting = Application::with(['vacancy.organizer', 'vacancy.category', 'vacancy.type'])
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'interview'])
+            ->latest()
+            ->get();
 
-        $history = Vacancies::whereHas('applications', function ($query) use ($user) {
-            $query->where('user_id', $user->id)
-                ->where('status', 'rejected');
-        })->get();
+        $history = Application::with(['vacancy.organizer', 'vacancy.category', 'vacancy.type'])
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['rejected', 'interview-rejected', 'fired'])
+            ->latest()
+            ->get();
 
         return view('career.careers', compact('myCareer', 'waiting', 'history', 'user'));
     }
-    public function show($id)
+
+    public function show(Application $application)
     {
-        $application = Application::with('vacancy.organizer', 'vacancy.category', 'vacancy.type')->findOrFail($id);
+        abort_if((int) $application->user_id !== (int) Auth::guard('web')->id(), 403);
+
+        $application->load(['vacancy.organizer', 'vacancy.category', 'vacancy.type']);
 
         return view('career.career', compact('application'));
     }

@@ -1,21 +1,23 @@
-<x-dashboard.layout>
-    <div class="p-4 sm:ml-64">
-        <div class="p-4 bg-white rounded-lg mt-14">
-            <div class="mx-auto py-8 place-items-center">
-                <article class="mx-auto w-full max-w-4xl format format-sm sm:format-base lg:format-lg format-blue dark:format-invert">
-                    <div class="place-items-center px-12">
-                        @if (Str::startsWith($blog->image, 'http'))
-                        <img src="{{ $blog->image }}" alt="{{ $blog->image }}" class="mb-2">
-                    @else
-                        <img src="{{ asset('storage/' . $blog->image) }}" alt="{{ $blog->image }}" class="mb-2">
-                    @endif
+<x-dashboard.layout title="{{ $blog->title }} — Pathnity Admin">
+    <div class="max-w-3xl mx-auto space-y-4">
+        <a href="{{ route('blogs.index') }}" class="text-sm font-semibold text-brand-blue hover:underline">&larr; Kembali ke Daftar Blogs</a>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            @if ($blog->image)
+                <img src="{{ asset('storage/' . $blog->image) }}" alt="{{ $blog->title }}" class="w-full max-h-80 object-cover">
+            @endif
+            <div class="p-6 space-y-3">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-sky text-brand-navy">{{ $blog->category?->name ?? '-' }}</span>
+                        <h1 class="text-2xl font-bold text-slate-900 mt-2">{{ $blog->title }}</h1>
+                        <p class="text-xs text-slate-500 mt-1">Oleh {{ $blog->author }} &bull; {{ $blog->created_at->format('d M Y') }}</p>
                     </div>
-                    <div class="px-12">
-                        <span class="bg-yellow-100 text-yellow-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-yellow-900 dark:text-yellow-300">Category</span>
-                        <h1 class="mb-4 text-3xl font-extrabold leading-tight text-gray-900 lg:mb-6 lg:text-4xl dark:text-white">{{ $blog->title }}</h1>
-                        <p>{{ $blog->description }}</p>
-                    </div>
-                </article>
+                    <a href="{{ route('blogs.edit', $blog->id) }}" class="px-4 py-2 rounded-xl bg-brand-orange text-white text-xs font-semibold">Edit</a>
+                </div>
+                <div class="pt-4 border-t border-slate-100 text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                    {{ $blog->description }}
+                </div>
             </div>
         </div>
     </div>

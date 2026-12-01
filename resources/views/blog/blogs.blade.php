@@ -1,52 +1,53 @@
-<x-layout>
-    <div class="bg-white mt-16">
-        <div class="container mx-auto py-8">
-            <div class="flex justify-between items-center mb-6">
-                <!-- Search Bar -->
-                <div class="flex items-center space-x-4">
-                    <form method="GET" action="{{ route('blogs.indexMainPage') }}" class="w-full">
-                        <input type="text" name="search" placeholder="Search blogs..." value="{{ request('search') }}"
-                            class="border rounded-lg p-2 w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                        <button type="submit"
-                            class="bg-[#FFA629] text-black px-4 py-2 rounded-lg hover:bg-yellow-500 focus:outline-none">
-                            <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true"
-                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
-                                viewBox="0 0 24 24">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
-                                    d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
-                            </svg>
-                        </button>
-                    </form>
-                </div>
+<x-layout title="Artikel & Tips Karier — Pathnity">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Blog &amp; Wawasan Karier</h1>
+                <p class="text-sm text-slate-500 mt-1">Panduan seputar dunia kerja, wawancara, dan kontribusi sosial.</p>
             </div>
 
-            <!-- Blog Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-8">
-                @foreach ($blogs as $blog)
-                    <div class="p-4">
-                        <a href="{{ route('blog.show', $blog->id) }}">
-                            <img src="{{ $blog->image ? asset('storage/' . $blog->image) : 'https://via.placeholder.com/1000x800' }}"
-                                alt="Blog Image" class="mb-2">
-                        </a>
-                        <a href="{{ route('blog.show', $blog->id) }}">
-                            <span
-                                class="bg-yellow-100 text-yellow-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-yellow-900 dark:text-yellow-300">
-                                {{ $blog->category->name }}
-                            </span>
-                        </a>
-                        <a href="{{ route('blog.show', $blog->id) }}">
-                            <p>{{ $blog->title }}</p>
-                        </a>
-                        <p class="text-sm text-gray-300">{{ $blog->author }}, {{ $blog->created_at->diffForHumans() }}
-                        </p>
+            <form action="{{ route('blogs.indexMainPage') }}" method="GET" class="flex flex-wrap gap-2">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari artikel..."
+                       class="rounded-xl border-slate-300 text-sm w-52 focus:ring-brand-blue focus:border-brand-blue">
+                <select name="category" class="rounded-xl border-slate-300 text-sm focus:ring-brand-blue focus:border-brand-blue">
+                    <option value="">Semua Kategori</option>
+                    @foreach ($categories ?? [] as $cat)
+                        <option value="{{ $cat->id }}" {{ (string) request('category') === (string) $cat->id ? 'selected' : '' }}>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </select>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-blue text-white text-sm font-semibold">Cari</button>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse ($blogs as $blog)
+                <a href="{{ route('blog.show', $blog->id) }}"
+                   class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden transition flex flex-col">
+                    <div class="aspect-video bg-slate-100 overflow-hidden">
+                        <img src="{{ $blog->image ? asset('storage/' . $blog->image) : asset('img/blog/career.png') }}"
+                             alt="{{ $blog->title }}"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                     </div>
-                @endforeach
-            </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <span class="inline-block self-start px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-sky text-brand-navy mb-2">
+                            {{ $blog->category?->name ?? 'Artikel' }}
+                        </span>
+                        <h2 class="text-lg font-bold text-slate-900 group-hover:text-brand-blue line-clamp-2">{{ $blog->title }}</h2>
+                        <p class="mt-2 text-sm text-slate-600 line-clamp-3">{{ Str::limit(strip_tags($blog->description), 120) }}</p>
+                        <p class="mt-auto pt-4 text-xs text-slate-400">{{ $blog->author }} &bull; {{ $blog->created_at->diffForHumans() }}</p>
+                    </div>
+                </a>
+            @empty
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <x-empty-state title="Belum ada artikel" description="Coba gunakan kata kunci pencarian yang lain." />
+                </div>
+            @endforelse
+        </div>
 
-            <!-- Pagination -->
-            <div class="mt-8">
-                {{ $blogs->links() }}
-            </div>
+        <div class="mt-8">
+            {{ $blogs->links() }}
         </div>
     </div>
 </x-layout>
