@@ -171,48 +171,48 @@
                             <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $vacancy->description }}</div>
                         </div>
                     </div>
-
-                    @auth('web')
-                        @if (!$hasApplied && $vacancy->status)
-                            <!-- Apply Modal -->
-                            <div id="apply-modal" tabindex="-1" aria-hidden="true"
-                                 class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full bg-slate-900/50">
-                                <div class="relative p-4 w-full max-w-lg max-h-full">
-                                    <div class="relative bg-white rounded-2xl shadow-xl border border-slate-200">
-                                        <div class="flex items-center justify-between p-5 border-b border-slate-100">
-                                            <h3 class="text-lg font-bold text-slate-900">Lamar {{ $vacancy->title }}</h3>
-                                            <button type="button" data-modal-hide="apply-modal"
-                                                    class="text-slate-400 hover:text-slate-700 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center">&times;</button>
-                                        </div>
-                                        <form action="{{ route('vacancies.apply', $vacancy->id) }}" method="POST" enctype="multipart/form-data" class="p-5 space-y-4">
-                                            @csrf
-                                            <div>
-                                                <label for="cover_letter" class="block text-sm font-medium text-slate-700 mb-1">Cover Letter (Opsional)</label>
-                                                <textarea id="cover_letter" name="cover_letter" rows="4"
-                                                          placeholder="Ceritakan singkat mengapa Anda cocok untuk posisi ini..."
-                                                          class="w-full rounded-xl border-slate-300 text-sm focus:ring-brand-blue focus:border-brand-blue"></textarea>
-                                            </div>
-                                            <div>
-                                                <label for="resume" class="block text-sm font-medium text-slate-700 mb-1">Upload CV / Resume (PDF, DOC, DOCX maks 2MB)</label>
-                                                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx"
-                                                       class="block w-full text-sm text-slate-600 border border-slate-300 rounded-xl cursor-pointer bg-slate-50 p-2">
-                                            </div>
-                                            <div class="flex justify-end gap-2 pt-2">
-                                                <button type="button" data-modal-hide="apply-modal"
-                                                        class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
-                                                <button type="submit"
-                                                        class="px-5 py-2 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white text-sm font-semibold">Kirim Lamaran</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-                    @endauth
                 @else
                     <x-empty-state title="Pilih lowongan untuk melihat detail" description="Klik salah satu kartu lowongan di sebelah kiri untuk melihat deskripsi lengkap dan melamar." />
                 @endif
             </div>
         </div>
     </div>
+
+    @auth('web')
+        @if (isset($vacancy) && $vacancy && !$hasApplied && $vacancy->status)
+            <!-- Apply Modal (outside sticky container to avoid stacking-context trap behind Flowbite backdrop) -->
+            <div id="apply-modal" tabindex="-1" aria-hidden="true"
+                 class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                <div class="relative p-4 w-full max-w-lg max-h-full">
+                    <div class="relative bg-white rounded-2xl shadow-xl border border-slate-200">
+                        <div class="flex items-center justify-between p-5 border-b border-slate-100">
+                            <h3 class="text-lg font-bold text-slate-900">Lamar {{ $vacancy->title }}</h3>
+                            <button type="button" data-modal-hide="apply-modal"
+                                    class="text-slate-400 hover:text-slate-700 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center">&times;</button>
+                        </div>
+                        <form action="{{ route('vacancies.apply', $vacancy->id) }}" method="POST" enctype="multipart/form-data" class="p-5 space-y-4">
+                            @csrf
+                            <div>
+                                <label for="cover_letter" class="block text-sm font-medium text-slate-700 mb-1">Cover Letter (Opsional)</label>
+                                <textarea id="cover_letter" name="cover_letter" rows="4"
+                                          placeholder="Ceritakan singkat mengapa Anda cocok untuk posisi ini..."
+                                          class="w-full rounded-xl border-slate-300 text-sm focus:ring-brand-blue focus:border-brand-blue"></textarea>
+                            </div>
+                            <div>
+                                <label for="resume" class="block text-sm font-medium text-slate-700 mb-1">Upload CV / Resume (PDF, DOC, DOCX maks 2MB)</label>
+                                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx"
+                                       class="block w-full text-sm text-slate-600 border border-slate-300 rounded-xl cursor-pointer bg-slate-50 p-2">
+                            </div>
+                            <div class="flex justify-end gap-2 pt-2">
+                                <button type="button" data-modal-hide="apply-modal"
+                                        class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50">Batal</button>
+                                <button type="submit"
+                                        class="px-5 py-2 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white text-sm font-semibold">Kirim Lamaran</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endauth
 </x-layout>
