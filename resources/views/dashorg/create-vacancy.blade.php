@@ -1,54 +1,74 @@
-<x-layout>
-    <div class="p-4 bg-white rounded-lg mt-14 mx-auto">
-        <div class="container mx-auto my-5">
-            <form action="{{ route('vacancies.store') }}" class="max-w-sm mx-auto" method="POST"
-                enctype="multipart/form-data">
+<x-layout title="Buat Lowongan Baru — Pathnity">
+    <div class="max-w-2xl mx-auto w-full px-4 py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Buat Lowongan Baru</h1>
+                    <p class="text-sm text-slate-500 mt-1">Publikasikan lowongan pekerjaan atau program volunteer.</p>
+                </div>
+                <a href="{{ route('dashorg.index') }}" class="text-sm text-brand-blue hover:underline">&larr; Dashboard</a>
+            </div>
+
+            <form action="{{ route('vacancies.store') }}" method="POST" class="space-y-4">
                 @csrf
-                <div class="mb-5">
-                    <label for="title"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Title</label>
-                    <input type="text" id="title" name="title"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                        required />
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Lowongan *</label>
+                    <input type="text" name="title" value="{{ old('title') }}" required placeholder="cth. Fullstack Web Developer"
+                           class="w-full rounded-xl border-slate-300 text-sm focus:ring-brand-blue focus:border-brand-blue">
                 </div>
-                <div class="mb-5">
-                    <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Select
-                        Category</label>
-                    <select id="category" name="category_id"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}">{{ $category->name }}</option>
-                        @endforeach
-                    </select>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                        <select name="category_id" required class="w-full rounded-xl border-slate-300 text-sm">
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" {{ (string) old('category_id') === (string) $category->id ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe *</label>
+                        <select name="types_id" required class="w-full rounded-xl border-slate-300 text-sm">
+                            @foreach ($types as $type)
+                                <option value="{{ $type->id }}" {{ (string) old('types_id') === (string) $type->id ? 'selected' : '' }}>
+                                    {{ $type->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Gaji (Rp, kosongkan jika Volunteer)</label>
+                        <input type="number" name="salary" value="{{ old('salary') }}" min="0" placeholder="cth. 8000000"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kuota Pekerja *</label>
+                        <input type="number" name="numberofworker" value="{{ old('numberofworker', 1) }}" min="1" required
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
                 </div>
-                <div class="mb-5">
-                    <label for="type" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Select
-                        Type</label>
-                    <select id="types" name="types_id"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                        @foreach ($types as $type)
-                            <option value="{{ $type->id }}">{{ $type->name }}</option>
-                        @endforeach
-                    </select>
+
+                <div class="relative">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Penempatan</label>
+                    <input type="text" name="location" value="{{ old('location', auth('organizer')->user()->address) }}"
+                           data-location-autocomplete autocomplete="off" placeholder="Kota atau Provinsi"
+                           class="w-full rounded-xl border-slate-300 text-sm">
                 </div>
-                <div class="mb-5">
-                    <label for="salary"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Salary</label>
-                    <input type="text" id="salary" name="salary"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                        value="{{ old('salary') }}" placeholder="Leave blank for no salary" />
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi &amp; Kualifikasi *</label>
+                    <input id="description" type="hidden" name="description" value="{{ old('description') }}">
+                    <trix-editor input="description" class="trix-content rounded-xl border-slate-300 min-h-[180px] bg-white"></trix-editor>
                 </div>
-                <div class="mb-5">
-                    <label for="numberofworker"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Number Of Worker</label>
-                    <input type="text" id="numberofworker" name="numberofworker"
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                        required />
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <a href="{{ route('dashorg.index') }}" class="px-4 py-2 rounded-xl border text-sm text-slate-600">Batal</a>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white text-sm font-semibold">
+                        Publikasikan Lowongan
+                    </button>
                 </div>
-                <input id="description" type="hidden" name="description" value="">
-                <trix-editor input="description" class="trix-content"></trix-editor>
-                <button type="submit"
-                    class="mt-10 text-black bg-[#FFA629] hover:bg-[#FFA629] focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full sm:w-auto px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Submit</button>
             </form>
         </div>
     </div>

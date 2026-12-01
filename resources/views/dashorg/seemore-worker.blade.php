@@ -1,128 +1,56 @@
-<x-layout>
-    <h1 class="text-4xl font-bold dark:text-white mt-24 px-12">Worker</h1>
-    <div class="bg-white rounded-lg shadow-2xl p-4 mt-5 h-auto mx-12">
-        <div class="overflow-x-auto shadow-md sm:rounded-lg">
-            <table class="w-full text-sm text-left text-gray-500 dark-mode:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark-mode:bg-gray-700 dark-mode:text-gray-400">
-                    <tr>
-                        <th scope="col" class="px-6 py-3">
-                            Name
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Address
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Number
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            CV
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Profil
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Position
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Access
-                        </th>
-                        <th scope="col" class="px-6 py-3">
-                            Aksi
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="bg-white border-b dark-mode:bg-gray-800 dark-mode:border-gray-700">
-                        <td class="px-6 py-4">
-                            Sugeng
-                        </td>
-                        <td class="px-6 py-4">
-                            Sugeng@example.com
-                        </td>
-                        <td class="px-6 py-4">
-                            Sugeng@example.com
-                        </td>
-                        <td class="px-6 py-4">
-                            <a href="https://example.com/cv/john_doe.pdf" target="_blank" class="text-blue-500 hover:underline">Lihat CV</a>  <!-- Ganti dengan URL CV dari backend -->
-                        </td>
-                        <td class="px-6 py-4">
-                            <a href="https://example.com/cv/john_doe.pdf" target="_blank" class="text-blue-500 hover:underline">Lihat Profil</a>  <!-- Ganti dengan URL CV dari backend -->
-                        </td>
-                        <td class="px-6 py-4">
-                            Fullstack Developer
-                        </td>
-                        <td class="px-6 py-4">
-                            No
-                        </td>
-                        <td class="px-6 py-4 flex space-x-2">
-                            <button id="multiLevelDropdownButton" data-dropdown-toggle="multi-dropdown" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" type="button">Change Access<svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
-                                </svg>
-                            </button>
-                            <!-- Dropdown menu -->
-                            <div id="multi-dropdown" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
-                                <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="multiLevelDropdownButton">
-                                <li>
-                                    <button class="flex items-center justify-between w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Yes</button>
-                                </li>
-                                <li>
-                                    <button class="flex items-center justify-between w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">No</button>
-                                </li>
-                                </ul>
-                            </div>
-                            <button class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded reject-button" data-id="1">
-                                Fired
-                            </button>
-                        </td>
-                    </tr>
-                    <!-- Tambahkan baris lainnya di sini -->
-                </tbody>
-                <tbody>
-                    <tr class="bg-white border-b dark-mode:bg-gray-800 dark-mode:border-gray-700">
-                        <td class="px-6 py-4">
-                            PPN 12%
-                        </td>
-                        <td class="px-6 py-4">
-                            CintaRakyat@example.com
-                        </td>
-                        <td class="px-6 py-4">
-                            CintaRakyat@example.com
-                        </td>
-                        <td class="px-6 py-4">
-                            <a href="https://example.com/cv/john_doe.pdf" target="_blank" class="text-blue-500 hover:underline">Lihat CV</a>  <!-- Ganti dengan URL CV dari backend -->
-                        </td>
-                        <td class="px-6 py-4">
-                            <a href="https://example.com/cv/john_doe.pdf" target="_blank" class="text-blue-500 hover:underline">Lihat Profil</a>  <!-- Ganti dengan URL CV dari backend -->
-                        </td>
-                        <td class="px-6 py-4">
-                            HR
-                        </td>
-                        <td class="px-6 py-4">
-                            Yes
-                        </td>
-                        <td class="px-6 py-4 flex space-x-2">
-                            <button id="multiLevelDropdownButton" data-dropdown-toggle="multi-dropdown" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" type="button">Change Access<svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
-                                </svg>
-                            </button>
-                            <!-- Dropdown menu -->
-                            <div id="multi-dropdown" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
-                                <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="multiLevelDropdownButton">
-                                <li>
-                                    <button class="flex items-center justify-between w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Yes</button>
-                                </li>
-                                <li>
-                                    <button class="flex items-center justify-between w-full px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">No</button>
-                                </li>
-                                </ul>
-                            </div>
-                            <button class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded reject-button" data-id="1">
-                                Fired
-                            </button>
-                        </td>
-                    </tr>
-                    <!-- Tambahkan baris lainnya di sini -->
-                </tbody>
-            </table>
+<x-layout title="Daftar Pekerja & Relawan — Pathnity">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <a href="{{ route('dashorg.index') }}" class="text-sm font-semibold text-brand-blue hover:text-brand-orange">&larr; Dashboard Organizer</a>
+                <h1 class="text-2xl font-bold text-slate-900 mt-1">Semua Pekerja &amp; Relawan Aktif</h1>
+            </div>
         </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-slate-600">
+                    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-100">
+                        <tr>
+                            <th class="px-6 py-3">Nama</th>
+                            <th class="px-6 py-3">Posisi</th>
+                            <th class="px-6 py-3">Telepon</th>
+                            <th class="px-6 py-3">Profil &amp; CV</th>
+                            <th class="px-6 py-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($workers as $worker)
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 font-semibold text-slate-900">{{ $worker->user?->full_name ?? 'N/A' }}</td>
+                                <td class="px-6 py-4">{{ $worker->vacancy?->title ?? '-' }}</td>
+                                <td class="px-6 py-4">{{ $worker->user?->phone_number ?? '-' }}</td>
+                                <td class="px-6 py-4 space-x-3 text-xs font-semibold">
+                                    @if ($worker->user)
+                                        <a href="{{ route('applicants.profile', $worker->user->id) }}" class="text-brand-blue hover:underline">Profil</a>
+                                    @endif
+                                    @if ($worker->resume)
+                                        <a href="{{ asset('storage/' . $worker->resume) }}" target="_blank" class="text-brand-orange hover:underline">CV</a>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <form action="{{ route('dashorg.fireWorker', $worker->id) }}" method="POST" onsubmit="return confirm('Akhiri status pekerja/relawan ini?')">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">
+                                            Akhiri Kerja
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="px-6 py-8 text-center text-slate-500">Belum ada pekerja/relawan aktif.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div>{{ $workers->links() }}</div>
+    </div>
 </x-layout>

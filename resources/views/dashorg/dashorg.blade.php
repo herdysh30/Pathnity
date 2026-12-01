@@ -1,274 +1,200 @@
-<x-layout>
-
-    @if (session('success'))
-        <div class="mt-24 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative ">
-            {{ session('success') }}
+<x-layout title="Dashboard Organizer — Pathnity">
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+        <!-- Header & CTA -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Dashboard {{ auth('organizer')->user()->organization_name }}</h1>
+                <p class="text-sm text-slate-500 mt-1">Kelola lowongan aktif, pelamar masuk, dan daftar pekerja/relawan Anda.</p>
+            </div>
+            <a href="{{ route('vacancies.create') }}"
+               class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white text-sm font-semibold shadow-sm transition">
+                + Buat Lowongan Baru
+            </a>
         </div>
-    @endif
 
-    <h1 class="text-4xl font-bold dark:text-white mt-24 px-12">Workers</h1>
-    <div class="bg-white rounded-lg shadow-2xl p-4 mt-5 h-auto mx-12">
-        <div class="overflow-x-auto shadow-md sm:rounded-lg">
-            <table class="w-full text-sm text-left text-gray-500 dark-mode:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark-mode:bg-gray-700 dark-mode:text-gray-400">
-                    <tr>
-                        <th scope="col" class="px-6 py-3">Name</th>
-                        <th scope="col" class="px-6 py-3">Address</th>
-                        <th scope="col" class="px-6 py-3">Number</th>
-                        <th scope="col" class="px-6 py-3">CV</th>
-                        <th scope="col" class="px-6 py-3">Profile</th>
-                        <th scope="col" class="px-6 py-3">Position</th>
-                        <th scope="col" class="px-6 py-3">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($workers as $worker)
-                        <tr class="bg-white border-b dark-mode:bg-gray-800 dark-mode:border-gray-700">
-                            <td class="px-6 py-4">{{ $worker->user->first_name ?? 'N/A' }}</td>
-                            <td class="px-6 py-4">{{ $worker->user->address ?? 'N/A' }}</td>
-                            <td class="px-6 py-4">{{ $worker->user->phone_number ?? 'N/A' }}</td>
-                            <td class="px-6 py-4">
-                                <a href="{{ asset('storage/' . $worker->resume) }}" target="_blank"
-                                    class="text-blue-500 hover:underline">View CV</a>
-                            </td>
-                            <td class="px-6 py-4">
-                                <a href="{{ route('profile.show', $worker->user->id) }}"
-                                    class="text-blue-500 hover:underline">View Profile</a>
-                            </td>
-                            <td class="px-6 py-4">{{ $worker->vacancy->title }}</td>
-                            <td class="px-6 py-4 flex space-x-2">
-                                <form action="{{ route('dashorg.fireWorker', $worker->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-                                    <button type="submit"
-                                        class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                                        Fired
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Lowongan Aktif</span>
+                <p class="mt-2 text-3xl font-extrabold text-brand-navy">{{ $stats['active_vacancies'] ?? $activeVacancies->count() }}</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Lowongan Nonaktif</span>
+                <p class="mt-2 text-3xl font-extrabold text-slate-700">{{ $stats['inactive_vacancies'] ?? $inactiveVacancies->count() }}</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Total Pelamar</span>
+                <p class="mt-2 text-3xl font-extrabold text-brand-blue">{{ $stats['total_applicants'] ?? 0 }}</p>
+                <a href="{{ route('dashorg.waiting') }}" class="text-xs text-brand-orange font-semibold hover:underline mt-1 inline-block">Lihat Proses &rarr;</a>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Pekerja / Relawan</span>
+                <p class="mt-2 text-3xl font-extrabold text-emerald-600">{{ $stats['workers_count'] ?? $workers->count() }}</p>
+                <a href="{{ route('dashorg.workers') }}" class="text-xs text-brand-blue font-semibold hover:underline mt-1 inline-block">Lihat Semua &rarr;</a>
+            </div>
+        </div>
+
+        <!-- Active Vacancies Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Lowongan Aktif</h2>
+                <a href="{{ route('dashorg.activeVacancies') }}" class="text-xs font-semibold text-brand-blue hover:underline">Lihat Semua</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-slate-600">
+                    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-100">
                         <tr>
-                            <td colspan="7" class="px-6 py-4 text-center text-gray-500">No workers found.</td>
+                            <th class="px-6 py-3">Judul</th>
+                            <th class="px-6 py-3">Kategori / Tipe</th>
+                            <th class="px-6 py-3">Gaji</th>
+                            <th class="px-6 py-3">Pelamar</th>
+                            <th class="px-6 py-3">Kuota</th>
+                            <th class="px-6 py-3 text-right">Aksi</th>
                         </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($activeVacancies as $vacancy)
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 font-semibold text-slate-900">{{ $vacancy->title }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-0.5 rounded bg-brand-sky/60 text-brand-navy text-xs font-medium">{{ $vacancy->category?->name ?? '-' }}</span>
+                                    <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs">{{ $vacancy->type?->name ?? '-' }}</span>
+                                </td>
+                                <td class="px-6 py-4">{{ $vacancy->salary ? 'Rp ' . number_format($vacancy->salary, 0, ',', '.') : 'Volunteer' }}</td>
+                                <td class="px-6 py-4 font-semibold text-brand-blue">{{ $vacancy->applications_count ?? $vacancy->applications->count() }}</td>
+                                <td class="px-6 py-4">{{ $vacancy->numberofworker }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex justify-end flex-wrap gap-2">
+                                        <a href="{{ route('dashorg.seeApplicants', $vacancy->id) }}"
+                                           class="px-3 py-1.5 rounded-lg bg-brand-orange hover:bg-brand-orange-dark text-white text-xs font-semibold">
+                                            Pelamar
+                                        </a>
+                                        <a href="{{ route('vacancies.edit', $vacancy->id) }}"
+                                           class="px-3 py-1.5 rounded-lg bg-brand-navy hover:bg-brand-blue text-white text-xs font-semibold">
+                                            Edit
+                                        </a>
+                                        <form action="{{ route('vacancies.toggleStatus', $vacancy->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold">
+                                                Nonaktifkan
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('vacancies.destroy', $vacancy->id) }}" method="POST" onsubmit="return confirm('Hapus lowongan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="px-6 py-8 text-center text-slate-500">Belum ada lowongan aktif.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Inactive Vacancies Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100">
+                <h2 class="text-lg font-bold text-slate-900">Lowongan Nonaktif</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-slate-600">
+                    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-100">
+                        <tr>
+                            <th class="px-6 py-3">Judul</th>
+                            <th class="px-6 py-3">Kategori / Tipe</th>
+                            <th class="px-6 py-3">Pelamar</th>
+                            <th class="px-6 py-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($inactiveVacancies as $vacancy)
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 font-semibold text-slate-900">{{ $vacancy->title }}</td>
+                                <td class="px-6 py-4">{{ $vacancy->category?->name ?? '-' }} &bull; {{ $vacancy->type?->name ?? '-' }}</td>
+                                <td class="px-6 py-4">{{ $vacancy->applications_count ?? $vacancy->applications->count() }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex justify-end flex-wrap gap-2">
+                                        <a href="{{ route('dashorg.seeApplicants', $vacancy->id) }}"
+                                           class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                                            Pelamar
+                                        </a>
+                                        <form action="{{ route('vacancies.toggleStatus', $vacancy->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                                                Aktifkan
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('vacancies.destroy', $vacancy->id) }}" method="POST" onsubmit="return confirm('Hapus lowongan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="px-6 py-8 text-center text-slate-500">Tidak ada lowongan nonaktif.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Workers Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Pekerja &amp; Relawan Diterima</h2>
+                <a href="{{ route('dashorg.workers') }}" class="text-xs font-semibold text-brand-blue hover:underline">Lihat Semua</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-slate-600">
+                    <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-100">
+                        <tr>
+                            <th class="px-6 py-3">Nama</th>
+                            <th class="px-6 py-3">Posisi</th>
+                            <th class="px-6 py-3">Telepon</th>
+                            <th class="px-6 py-3">Profil &amp; CV</th>
+                            <th class="px-6 py-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($workers as $worker)
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-4 font-semibold text-slate-900">{{ $worker->user?->full_name ?? 'N/A' }}</td>
+                                <td class="px-6 py-4">{{ $worker->vacancy?->title ?? '-' }}</td>
+                                <td class="px-6 py-4">{{ $worker->user?->phone_number ?? '-' }}</td>
+                                <td class="px-6 py-4 space-x-3">
+                                    @if ($worker->user)
+                                        <a href="{{ route('applicants.profile', $worker->user->id) }}" class="text-brand-blue hover:underline text-xs font-semibold">Profil</a>
+                                    @endif
+                                    @if ($worker->resume)
+                                        <a href="{{ asset('storage/' . $worker->resume) }}" target="_blank" class="text-brand-orange hover:underline text-xs font-semibold">CV</a>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <form action="{{ route('dashorg.fireWorker', $worker->id) }}" method="POST" onsubmit="return confirm('Akhiri status pekerja/relawan ini?')">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">
+                                            Akhiri Kerja
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="px-6 py-8 text-center text-slate-500">Belum ada pekerja/relawan aktif.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
-
-
-
-
-    <h1 class="text-4xl font-bold dark:text-white mt-24 px-12">Inactive Vacancies</h1>
-    <div class="bg-white rounded-lg shadow-2xl p-4 mt-5 h-auto mx-12">
-        <div class="overflow-x-auto shadow-md sm:rounded-lg">
-            <table class="w-full text-sm text-left text-gray-500 dark-mode:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark-mode:bg-gray-700 dark-mode:text-gray-400">
-                    <tr>
-                        <th class="px-6 py-3">Title</th>
-                        <th class="px-6 py-3">Category</th>
-                        <th class="px-6 py-3">Type</th>
-                        <th class="px-6 py-3">Salary</th>
-                        <th class="px-6 py-3">Number Of Worker</th>
-                        <th class="px-6 py-3">Description</th>
-                        <th class="px-6 py-3">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($inactiveVacancies as $vacancy)
-                        <tr class="bg-white border-b dark-mode:bg-gray-800 dark-mode:border-gray-700">
-                            <td class="px-6 py-4">{{ $vacancy->title }}</td>
-                            <td class="px-6 py-4">{{ $vacancy->category->name ?? 'N/A' }}</td>
-                            <td class="px-6 py-4">{{ $vacancy->type->name ?? 'N/A' }}</td>
-                            <td class="px-6 py-4">Rp. {{ number_format($vacancy->salary, 0, ',', '.') }}</td>
-                            <td class="px-6 py-4">{{ $vacancy->numberofworker }}</td>
-                            <td class="px-6 py-4">{{ Str::limit($vacancy->description, 100) }}</td>
-                            <td class="px-6 py-4 flex space-x-2">
-                                <form action="{{ route('vacancies.toggleStatus', $vacancy->id) }}" method="POST">
-                                    @csrf
-                                    <button
-                                        class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded accept-button">
-                                        {{ $vacancy->status ? 'Move to Inactive' : 'Move to Active' }}
-                                    </button>
-                                </form>
-                                <form action="{{ route('vacancies.destroy', $vacancy->id) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button
-                                        class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded reject-button">
-                                        Delete
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-6 py-4 text-center text-gray-500">
-                                No inactive vacancies.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-
-        </div>
-        <div class="text-center">
-            <button type="button"
-                class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 mt-5 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700">
-                <svg class="w-6 h-6 text-white dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                    width="24" height="24" fill="none" viewBox="0 0 24 24">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="m7 16 4-4-4-4m6 8 4-4-4-4" />
-                </svg>
-            </button>
-        </div>
-    </div>
-
-
-    <h1 class="text-4xl font-bold dark:text-white mt-24 px-12">Active Vacancies</h1>
-    <div class="bg-white rounded-lg shadow-2xl p-4 mt-5 h-auto mx-12">
-        <div class="overflow-x-auto shadow-md sm:rounded-lg">
-            <table class="w-full text-sm text-left text-gray-500 dark-mode:text-gray-400">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark-mode:bg-gray-700 dark-mode:text-gray-400">
-                    <tr>
-                        <th class="px-6 py-3">Title</th>
-                        <th class="px-6 py-3">Category</th>
-                        <th class="px-6 py-3">Type</th>
-                        <th class="px-6 py-3">Salary</th>
-                        <th class="px-6 py-3">Applicants</th>
-                        <th class="px-6 py-3">Number Of Worker</th>
-                        <th class="px-6 py-3">Description</th>
-                        <th class="px-6 py-3">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($activeVacancies as $vacancy)
-                        <tr class="bg-white border-b dark-mode:bg-gray-800 dark-mode:border-gray-700">
-                            <td class="px-6 py-4">{{ $vacancy->title }}</td>
-                            <td class="px-6 py-4">{{ $vacancy->category->name ?? 'N/A' }}</td>
-                            <td class="px-6 py-4">{{ $vacancy->type->name ?? 'N/A' }}</td>
-                            <td class="px-6 py-4">Rp. {{ number_format($vacancy->salary, 0, ',', '.') }}</td>
-                            <td class="px-6 py-4">{{ $vacancy->applications->count() }}</td>
-                            <td class="px-6 py-4">{{ $vacancy->numberofworker }}</td>
-                            <td class="px-6 py-4">{{ Str::limit($vacancy->description, 100) }}</td>
-                            <td class="px-6 py-4 flex space-x-2">
-                                <form action="{{ route('dashorg.seeApplicants', $vacancy->id) }}" method="GET">
-                                    <button
-                                        class="bg-[#FFA629] hover:bg-[#e59525] text-white font-bold py-2 px-4 rounded">
-                                        See Applicants
-                                    </button>
-                                </form>
-                                <form action="{{ route('vacancies.toggleStatus', $vacancy->id) }}" method="POST">
-                                    @csrf
-                                    <button
-                                        class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded accept-button">
-                                        {{ $vacancy->status ? 'Move to Inactive' : 'Move to Active' }}
-                                    </button>
-                                </form>
-                                <form action="{{ route('vacancies.destroy', $vacancy->id) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button
-                                        class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded reject-button">
-                                        Delete
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-6 py-4 text-center text-gray-500">
-                                No active vacancies.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="text-center">
-            <button type="button"
-                class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 mt-5 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700">
-                <svg class="w-6 h-6 text-white dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                    width="24" height="24" fill="none" viewBox="0 0 24 24">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="m7 16 4-4-4-4m6 8 4-4-4-4" />
-                </svg>
-            </button>
-        </div>
-
-    </div>
-    <a href="/create-vacancy">
-        <div class="text-center mt-24 mb-20">
-            <button type="button"
-                class="items-end ml-2 focus:outline-none text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">
-                <p>Create Vacancies</p>
-            </button>
-        </div>
-    </a>
-
-    <script>
-        const getChartOptions = () => {
-            return {
-                series: [52.8, 26.8, 20.4],
-                colors: ["#1C64F2", "#16BDCA", "#9061F9"],
-                chart: {
-                    height: 420,
-                    width: "100%",
-                    type: "pie",
-                },
-                stroke: {
-                    colors: ["white"],
-                    lineCap: "",
-                },
-                plotOptions: {
-                    pie: {
-                        labels: {
-                            show: true,
-                        },
-                        size: "100%",
-                        dataLabels: {
-                            offset: -25
-                        }
-                    },
-                },
-                labels: ["Direct", "Organic search", "Referrals"],
-                dataLabels: {
-                    enabled: true,
-                    style: {
-                        fontFamily: "Inter, sans-serif",
-                    },
-                },
-                legend: {
-                    position: "bottom",
-                    fontFamily: "Inter, sans-serif",
-                },
-                yaxis: {
-                    labels: {
-                        formatter: function(value) {
-                            return value + "%"
-                        },
-                    },
-                },
-                xaxis: {
-                    labels: {
-                        formatter: function(value) {
-                            return value + "%"
-                        },
-                    },
-                    axisTicks: {
-                        show: false,
-                    },
-                    axisBorder: {
-                        show: false,
-                    },
-                },
-            }
-        }
-
-        if (document.getElementById("pie-chart") && typeof ApexCharts !== 'undefined') {
-            const chart = new ApexCharts(document.getElementById("pie-chart"), getChartOptions());
-            chart.render();
-        }
-    </script>
 </x-layout>

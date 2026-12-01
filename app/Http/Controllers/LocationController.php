@@ -2,47 +2,42 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\LocationService;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\Request;
 
 class LocationController extends Controller
 {
-    protected $locationService;
-
-    public function __construct(LocationService $locationService)
+    public function __construct(protected LocationService $locationService)
     {
-        $this->locationService = $locationService;
     }
 
-    // Mengambil data provinsi
     public function getProvinces()
     {
-        $provinces = $this->locationService->getProvinces();
-        return response()->json($provinces);
+        return response()->json($this->locationService->getProvinces());
     }
 
-    // Mengambil data kota berdasarkan provinsi
     public function getCities(Request $request)
     {
-        $provinceId = $request->query('province_id');
-        $cities = $this->locationService->getCitiesByProvince($provinceId);
-        return response()->json($cities);
+        $provinceId = (string) $request->query('province_id', '');
+        return response()->json($this->locationService->getCitiesByProvince($provinceId));
     }
 
-    // Mengambil data kecamatan berdasarkan kota
     public function getDistricts(Request $request)
     {
-        $cityId = $request->query('city_id');
-        $districts = $this->locationService->getDistrictsByCity($cityId);
-        return response()->json($districts);
+        $cityId = (string) $request->query('city_id', '');
+        return response()->json($this->locationService->getDistrictsByCity($cityId));
     }
+
     public function getLocationName(Request $request)
     {
-        $type = $request->query('type'); // 'provinces', 'regencies', or 'districts'
-        $id = $request->query('id');
-        $location = $this->locationService->getLocationById($type, $id);
-        return response()->json($location);
+        $type = (string) $request->query('type', '');
+        $id = (string) $request->query('id', '');
+        return response()->json($this->locationService->getLocationById($type, $id));
+    }
+
+    public function search(Request $request)
+    {
+        $q = (string) $request->query('q', '');
+        return response()->json($this->locationService->searchLocations($q));
     }
 }

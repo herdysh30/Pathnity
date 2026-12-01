@@ -6,20 +6,13 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('vacancies', function (Blueprint $table) {
-            $table->foreignId('organizer_id')->nullable()->constrained('organizers')->after('types_id');
+            $table->foreignId('organizer_id')->nullable()->after('types_id')->constrained('organizers')->cascadeOnDelete();
         });
     }
 
-
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('vacancies', function (Blueprint $table) {

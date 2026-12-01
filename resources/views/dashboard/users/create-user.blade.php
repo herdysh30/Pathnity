@@ -1,191 +1,66 @@
-<x-dashboard.layout>
-    <div class="p-4 sm:ml-64">
-        <div class="p-4 bg-white rounded-lg mt-14">
-            <div class="container mx-auto my-5">
-                <div class="container mx-auto max-w-lg mt-20">
-                    <form class="w-full p-6" action="/register" method="POST">
-                        @csrf
-                        <div class="grid gap-6 mb-6 md:grid-cols-2">
-                            {{-- First Name --}}
-                            <div>
-                                <label for="first_name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">First
-                                    name</label>
-                                <input type="text" name="first_name" id="first_name"placeholder="Your First Name"
-                                    value="{{ old('first_name') }}"
-                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500
-                                    @error('first_name')
-                                    peer
-                                            invalid:border-pink-500 invalid:text-pink-600 focus:invalid:border-pink-500 focus:invalid:ring-pink-500
-                                    @enderror"
-                                    required />
-                                @error('first_name')
-                                    <p class="mt-2 visible peer-invalid:visible text-pink-600 text-sm">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-        
-                            {{-- Last Name --}}
-                            <div>
-                                <label for="last_name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Last
-                                    name</label>
-                                <input type="text" name="last_name" id="last_name" placeholder="Your Last Name"
-                                    value="{{ old('last_name') }}"
-                                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500
-                                    @error('last_name')
-                                    peer
-                                            invalid:border-pink-500 invalid:text-pink-600 focus:invalid:border-pink-500 focus:invalid:ring-pink-500
-                                    @enderror"
-                                    required />
-                                @error('last_name')
-                                    <p class="mt-2 visible peer-invalid:visible text-pink-600 text-sm">
-                                        {{ $message }}
-                                    </p>
-                                @enderror
-                            </div>
-        
-                            {{-- Gender --}}
-                            <div>
-                                <label for="Gender"
-                                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Gender</label>
-                                <div class="flex items-center ps-4 border border-gray-200 rounded dark:border-gray-700 mb-2">
-                                    <input id="male" type="radio" value="Male" name="gender"
-                                        class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600
-                                        @error('gender') peer invalid:border-pink-500 invalid:ring-pink-500 @enderror"{{ old('gender') == 'male' ? 'checked' : '' }}>
-                                    <label for="male"
-                                        class="w-full py-4 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Male</label>
-                                </div>
-                                <div class="flex items-center ps-4 border border-gray-200 rounded dark:border-gray-700">
-                                    <input id="female" type="radio" value="Female" name="gender"
-                                        class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600
-                                        @error('gender') peer invalid:border-pink-500 invalid:ring-pink-500 @enderror"
-                                        {{ old('gender') == 'female' ? 'checked' : '' }}>
-                                    <label for="female"
-                                        class="w-full py-4 ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Female</label>
-                                </div>
-                                @error('gender')
-                                    <p class="mt-2 text-sm text-pink-600">{{ $message }}</p>
-                                @enderror
-                            </div>
-        
-                            {{-- Phone & Birth Date --}}
-                            <div>
-                                <div>
-                                    <label for="phone_number"
-                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Phone
-                                        number</label>
-                                    <input type="tel" name="phone_number" id="phone_number" placeholder="+62-8928-0909-1234"
-                                        class=" mb-2 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                                        value="{{ old('phone_number') }}" required />
-                                    @error('phone_number')
-                                        <p class="mt-2 text-sm text-pink-600">{{ $message }}</p>
-                                    @enderror
-                                </div>
-                                <div>
-                                    <label for="birth_date"
-                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Birth</label>
-                                    <div class="mb-1">
-                                        <input type="date" id="birth_date" name="birth_date"
-                                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500
-                                                @error('birth_date') invalid:border-pink-500 invalid:text-pink-600 focus:invalid:border-pink-500 focus:invalid:ring-pink-500 @enderror"
-                                            value="{{ old('birth_date') }}" required />
-                                        @error('birth_date')
-                                            <p class="mt-2 text-sm text-pink-600">{{ $message }}</p>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {{-- Adresss --}}
-        
-                        <div class="mb-6">
-                            <label for="province"
-                                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Province</label>
-                            <select id="province-select" name="province" required
-                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:text-white">
-                                <option value="">Select Province</option>
-                            </select>
-                        </div>
-        
-                        <div class="mb-6">
-                            <label for="regency"
-                                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Regency</label>
-                            <select id="city-select" name="regency" required
-                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:text-white">
-                                <option value="" disabled selected>Select Regency</option>
-                            </select>
-                        </div>
-        
-                        <div class="mb-6">
-                            <label for="district"
-                                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">District</label>
-                            <select id="district-select" name="district" required
-                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:text-white">
-                                <option value="" disabled selected>Select District</option>
-                            </select>
-                        </div>
-                        <input type="hidden" name="address" id="address">
-                        <input type="hidden" id="hidden-province" name="province">
-                        <input type="hidden" id="hidden-city" name="regency">
-                        <input type="hidden" id="hidden-district" name="district">
-        
-        
-        
-                        {{-- Email --}}
-                        <div class="mb-6">
-                            <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Email
-                                address</label>
-                            <input type="email" id="email" name="email" placeholder="sugeng@gmail.com"
-                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500
-                                @error('email') invalid:border-pink-500 invalid:text-pink-600 focus:invalid:border-pink-500 focus:invalid:ring-pink-500 @enderror"
-                                value="{{ old('email') }}" required />
-                            @error('email')
-                                <p class="mt-2 text-sm text-pink-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        {{-- Password --}}
-                        <div class="relative mb-6">
-                            <label for="password"
-                                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
-                            <input type="password" id="password" name="password" placeholder="•••••••••"
-                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500
-                                @error('password') invalid:border-pink-500 invalid:text-pink-600 focus:invalid:border-pink-500 focus:invalid:ring-pink-500 @enderror"
-                                required />
-                            <span class="absolute inset-y-0 right-3 flex items-center cursor-pointer mt-8"
-                                onclick="togglePasswordVisibility('password', this)">
-                                <img id="eye-icon-password" src="{{ asset('img/password/hidden.png') }}"
-                                    alt="Show/Hide Password" class="w-5 h-5">
-                            </span>
-                            @error('password')
-                                <p class="mt-2 text-sm text-pink-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        {{-- Confirm Password --}}
-                        <div class="relative mb-6">
-                            <label for="password_confirmation"
-                                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Confirm password</label>
-                            <input type="password" id="password_confirmation" name="password_confirmation"
-                                placeholder="•••••••••"
-                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500
-                                @error('password_confirmation') invalid:border-pink-500 invalid:text-pink-600 focus:invalid:border-pink-500 focus:invalid:ring-pink-500 @enderror"
-                                required />
-                            <span class="absolute inset-y-0 right-3 flex items-center cursor-pointer mt-8"
-                                onclick="togglePasswordVisibility('password_confirmation', this)">
-                                <img id="eye-icon-confirm-password" src="{{ asset('img/password/hidden.png') }}"
-                                    alt="Show/Hide Password" class="w-5 h-5">
-                            </span>
-                            @error('password_confirmation')
-                                <p class="mt-2 text-sm text-pink-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        {{-- Submit --}}
-                        <button type="submit"
-                            class="text-white bg-orange-500 hover:bg-orange-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full ssm:w-[400px] px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 mb-3 ">
-                            Submit
-                        </button>
-                    </form>
+<x-dashboard.layout title="Tambah User — Pathnity Admin">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-xl font-bold text-slate-900">Tambah User Baru</h1>
+            <a href="{{ route('admin.user.dashboard') }}" class="text-sm text-brand-blue hover:underline">&larr; Kembali</a>
+        </div>
+
+        <form action="{{ route('users.store') }}" method="POST" class="space-y-4">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Depan *</label>
+                    <input type="text" name="first_name" value="{{ old('first_name') }}" required class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Belakang</label>
+                    <input type="text" name="last_name" value="{{ old('last_name') }}" class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+                    <input type="email" name="email" value="{{ old('email') }}" required class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                    <input type="text" name="username" value="{{ old('username') }}" class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Role *</label>
+                    <select name="role" required class="w-full rounded-xl border-slate-300 text-sm">
+                        <option value="2" {{ old('role', '2') == '2' ? 'selected' : '' }}>User</option>
+                        <option value="0" {{ old('role') == '0' ? 'selected' : '' }}>Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+                    <select name="gender" class="w-full rounded-xl border-slate-300 text-sm">
+                        <option value="">Pilih</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Telepon</label>
+                    <input type="text" name="phone_number" value="{{ old('phone_number') }}" class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div class="relative">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi</label>
+                    <input type="text" name="address" value="{{ old('address') }}" data-location-autocomplete autocomplete="off" class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password *</label>
+                    <input type="password" name="password" required minlength="8" class="w-full rounded-xl border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password *</label>
+                    <input type="password" name="password_confirmation" required minlength="8" class="w-full rounded-xl border-slate-300 text-sm">
                 </div>
             </div>
-        </div>
+
+            <div class="flex justify-end gap-2 pt-3">
+                <a href="{{ route('admin.user.dashboard') }}" class="px-4 py-2 rounded-xl border text-sm text-slate-600">Batal</a>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-brand-orange text-white text-sm font-semibold">Simpan User</button>
+            </div>
+        </form>
     </div>
 </x-dashboard.layout>

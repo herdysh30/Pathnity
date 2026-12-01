@@ -4,31 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pathnity</title>
-    @vite('resources/css/app.css', 'resources/js/app.js')
-    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
+    <title>{{ $title ?? 'Pathnity — Career & Volunteer Portal' }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <link rel="stylesheet" href="https://unpkg.com/trix@2.0.8/dist/trix.css">
+    <script src="https://unpkg.com/trix@2.0.8/dist/trix.umd.min.js"></script>
 </head>
 
-<body class=" h-screen flex flex-col bg-[#F7F7F7]">
-    <x-navbar></x-navbar>
-    <main>
-        {{ $slot }}
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans antialiased">
+    <x-navbar />
 
-        {{-- if user not login --}}
-        {{-- <x-not-login></x-not-login> --}}
+    <main class="flex-1 flex flex-col">
+        <div class="{{ request()->is('/') ? 'fixed top-16 right-4 z-50 w-full max-w-md px-4' : 'max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-20' }}">
+            <x-flash-alert />
+        </div>
+
+        {{ $slot }}
     </main>
-    <x-footer></x-footer>
-    <script src="{{ asset('js/navbar.js') }}"></script>
+
+    <x-footer />
+
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
     <script src="{{ asset('js/navbar.js') }}"></script>
     <script src="{{ asset('js/settings.js') }}"></script>
-    <script src="{{ asset('js/upload-modal.js') }}" defer></script>
     <script src="{{ asset('js/toggle-password.js') }}"></script>
-    <script src="{{ asset('js/edit-form.js') }}"></script>
-    {{-- <script src="{{ asset('js/accemploye.js') }}"></script> --}}
-
+    <script src="{{ asset('js/location-autocomplete.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-
 </body>
 
 </html>

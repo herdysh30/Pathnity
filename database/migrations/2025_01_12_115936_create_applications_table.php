@@ -13,9 +13,11 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('vacancy_id')->constrained()->onDelete('cascade');
             $table->text('cover_letter')->nullable();
-            $table->string('resume')->nullable(); 
-            $table->string('status')->default('pending'); 
+            $table->string('resume')->nullable();
+            $table->string('status')->default('pending')->index();
             $table->timestamps();
+
+            $table->unique(['user_id', 'vacancy_id']);
         });
     }
 

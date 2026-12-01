@@ -4,52 +4,56 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\Category;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-
-use Illuminate\Support\Facades\Storage;
 use Cviebrock\EloquentSluggable\Services\SlugService;
-use Illuminate\Validation\ValidationException;
-
-
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BlogController extends Controller
 {
-
-    public function index()
+    public function index(Request $request)
     {
-        $blogs = Blog::paginate(20);
-        return view('dashboard.blog.blogs', compact('blogs'));
-    }
-    public function indexMainPage(Request $request)
-    {
-        // Build query for fetching blogs
-        $query = Blog::with(['category']);
+        $query = Blog::with('category')->latest();
 
-        // If there's a search term, filter blogs by title or category name
         if ($request->filled('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->search . '%')
-                    ->orWhereHas('category', function ($query) use ($request) {
-                        $query->where('name', 'like', '%' . $request->search . '%');
-                    });
+            $term = $request->search;
+            $query->where(function ($q) use ($term) {
+                $q->where('title', 'like', "%{$term}%")
+                    ->orWhere('author', 'like', "%{$term}%");
             });
         }
 
-        $blogs = $query->paginate(10);
+        $blogs = $query->paginate(15)->withQueryString();
 
-        return view('blog.blogs', compact('blogs'));
+        return view('dashboard.blog.blogs', compact('blogs'));
     }
 
+    public function indexMainPage(Request $request)
+    {
+        $query = Blog::with('category')->latest();
+
+        if ($request->filled('search')) {
+            $term = $request->search;
+            $query->where(function ($q) use ($term) {
+                $q->where('title', 'like', "%{$term}%")
+                    ->orWhereHas('category', fn ($cq) => $cq->where('name', 'like', "%{$term}%"));
+            });
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
+        $blogs = $query->paginate(9)->withQueryString();
+        $categories = Category::orderBy('name')->get();
+
+        return view('blog.blogs', compact('blogs', 'categories'));
+    }
 
     public function create()
     {
-        $categories = Category::all();
+        $categories = Category::orderBy('name')->get();
         return view('dashboard.blog.create-blog', compact('categories'));
     }
-
 
     public function store(Request $request)
     {
@@ -57,95 +61,91 @@ class BlogController extends Controller
             'title' => 'required|string|max:255',
             'slug' => 'required|string|unique:blogs,slug|max:255',
             'author' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'description' => 'nullable|string',
             'category_id' => 'required|exists:categories,id',
         ]);
 
-        if ($request->file('image')) {
+        if ($request->hasFile('image')) {
             $validatedData['image'] = $request->file('image')->store('blogs', 'public');
         }
 
-        $validatedData['description'] = strip_tags($request->description);
+        $validatedData['description'] = strip_tags((string) $request->description);
 
         Blog::create($validatedData);
 
-        return redirect('/dashboard/blogs')->with('success', 'Blog berhasil dibuat!');
+        return redirect('/dashboard/blogs')->with('success', 'Blog created successfully!');
     }
 
-    // Menampilkan detail blog
     public function show(Blog $blog)
     {
-        $blogById = Blog::where('id', $blog->id)->first();
-        return view('dashboard.blog.detail-blog', [
-            'blog' => $blogById
-        ]);
+        $blog->load('category');
+        return view('dashboard.blog.detail-blog', compact('blog'));
     }
+
     public function showDetails($id)
     {
-        // Fetch the blog by ID
         $blog = Blog::with('category')->findOrFail($id);
+        $relatedBlogs = Blog::with('category')
+            ->where('id', '!=', $blog->id)
+            ->where('category_id', $blog->category_id)
+            ->latest()
+            ->take(3)
+            ->get();
 
-        return view('blog.blog', compact('blog'));
+        return view('blog.blog', compact('blog', 'relatedBlogs'));
     }
 
-    // Menampilkan form untuk mengedit blog
     public function edit(Blog $blog)
     {
-        $blogById = Blog::where('id', $blog->id)->first();
-        return view('dashboard.blog.edit', [
-            'blog' => $blogById,
-            'categories' => Category::all(), // Mengambil semua kategori
-        ]);
+        $categories = Category::orderBy('name')->get();
+        return view('dashboard.blog.edit', compact('blog', 'categories'));
     }
 
-    // Memperbarui blog yang sudah ada
     public function update(Request $request, Blog $blog)
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'slug' => 'required|string|unique:blogs,slug,' . $blog->id,
+            'slug' => 'required|string|max:255|unique:blogs,slug,' . $blog->id,
             'author' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+            'image' => 'nullable|image|mimes:jpg,png,jpeg,webp|max:2048',
             'description' => 'nullable|string',
-            'category_id' => 'required|exists:categories,id', // Validasi kategori_id yang dipilih
+            'category_id' => 'required|exists:categories,id',
         ]);
 
         if ($request->hasFile('image')) {
-            if ($blog->image) {
-                Storage::delete('public/' . $blog->image);
+            if ($blog->image && Storage::disk('public')->exists($blog->image)) {
+                Storage::disk('public')->delete($blog->image);
             }
             $validated['image'] = $request->file('image')->store('blogs', 'public');
         }
 
         $blog->update([
-            'title' => $request->title,
-            'slug' => $request->slug,
-            'author' => 'required|string|max:255',
-            'description' => strip_tags($request->description),
-            'category_id' => $request->category_id,
+            'title' => $validated['title'],
+            'slug' => $validated['slug'],
+            'author' => $validated['author'],
+            'description' => strip_tags((string) ($validated['description'] ?? '')),
+            'category_id' => $validated['category_id'],
             'image' => $validated['image'] ?? $blog->image,
         ]);
 
-        return redirect()->route('blogs.index')->with('success', 'Blog berhasil diperbarui!');
+        return redirect()->route('blogs.index')->with('success', 'Blog updated successfully!');
     }
 
-    // Menghapus blog
     public function destroy(Blog $blog)
     {
-        if ($blog->image) {
-            Storage::delete('public/' . $blog->image);
+        if ($blog->image && Storage::disk('public')->exists($blog->image)) {
+            Storage::disk('public')->delete($blog->image);
         }
 
-        Blog::destroy($blog->id);
+        $blog->delete();
 
-        return redirect('/dashboard/blogs')->with('success', 'Blog berhasil dihapus!');
+        return redirect('/dashboard/blogs')->with('success', 'Blog deleted successfully!');
     }
-
 
     public function checkSlug(Request $request)
     {
-        $slug = SlugService::createSlug(Blog::class, 'slug', $request->title);
+        $slug = SlugService::createSlug(Blog::class, 'slug', (string) $request->title);
         return response()->json(['slug' => $slug]);
     }
 }

@@ -17,6 +17,6 @@ class Type extends Model
 
     public function vacancies(): HasMany
     {
-        return $this->hasMany(Vacancies::class);
+        return $this->hasMany(Vacancies::class, 'types_id');
     }
 }

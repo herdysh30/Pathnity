@@ -29,12 +29,12 @@ class UserFactory extends Factory
             'first_name' => $faker->firstName,
             'last_name' => $faker->lastName,
             'email' => $faker->unique()->safeEmail,
-            'gender' => $faker->randomElement(['male', 'female']),
-            'phone_number' => $faker->phoneNumber,
-            'address' => $faker->address,
-            'birth_date' => $faker->date('d-m-Y', '20-12-2004'),
-            'password' => bcrypt('password'),
-            'role' => $faker->randomElement(['2']),
+            'gender' => $faker->randomElement(['Male', 'Female']),
+            'phone_number' => $faker->numerify('08##########'),
+            'address' => $faker->city . ', Indonesia',
+            'birth_date' => $faker->date('Y-m-d', '2004-12-20'),
+            'password' => Hash::make('password'),
+            'role' => 2,
             'remember_token' => Str::random(10),
         ];
     }

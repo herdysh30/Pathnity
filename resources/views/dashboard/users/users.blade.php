@@ -1,151 +1,63 @@
-<x-dashboard.layout>
-    @if (session()->has('success'))
-        <div id="notification"
-            class="relative isolate flex items-center gap-x-6 overflow-hidden px-6 py-2.5 sm:px-3.5 sm:before:flex-1 bg-green-700 mt-20 w-full max-w-screen-lg mx-auto">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p class="text-sm/6 text-white">
-                    <strong class="font-semibold">{{ session('success') }}</strong>
-                </p>
+<x-dashboard.layout title="Kelola Users — Pathnity Admin">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">Daftar Users</h1>
+                <p class="text-xs text-slate-500">Kelola akun pengguna dan admin.</p>
             </div>
-            <div class="flex flex-1 justify-end">
-                <button type="button" onclick="document.getElementById('notification').remove();"
-                    class="-m-3 p-3 focus-visible:outline-offset-[-4px]">
-                    <svg class="size-5 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"
-                        data-slot="icon">
-                        <path
-                            d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
-                    </svg>
-                </button>
+            <div class="flex flex-wrap gap-2">
+                <form action="{{ route('admin.user.dashboard') }}" method="GET" class="flex gap-2">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau email..."
+                           class="rounded-xl border-slate-300 text-sm w-56">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-navy text-white text-xs font-semibold">Cari</button>
+                </form>
+                <a href="{{ route('users.create') }}" class="px-4 py-2 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white text-xs font-semibold flex items-center">
+                    + Tambah User
+                </a>
             </div>
         </div>
-    @endif
-    <div class="p-4 sm:ml-64">
-        <div class="p-4 bg-white rounded-lg mt-14">
-            <div class="relative overflow-x-auto sm:rounded-lg">
-                <x-dashboard.search></x-dashboard.search>
-                <!-- Tabel -->
-                <div id="users-table">
-                    <table class="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                            <tr>
-                                <th scope="col" class="px-6 py-3">First Name</th>
-                                <th scope="col" class="px-6 py-3">Last Name</th>
-                                <th scope="col" class="px-6 py-3">Gender</th>
-                                <th scope="col" class="px-6 py-3">Phone Number</th>
-                                <th scope="col" class="px-6 py-3">Birth Date</th>
-                                <th scope="col" class="px-6 py-3">Address</th>
-                                <th scope="col" class="px-6 py-3">Auth</th>
-                                <th scope="col" class="px-6 py-3">Role</th>
-                                <th scope="col" class="px-6 py-3">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="user-data">
-                            @foreach ($users as $user)
-                                <tr
-                                    class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                    <td class="px-6 py-4">{{ $user->first_name }}</td>
-                                    <td class="px-6 py-4">{{ $user->last_name }}</td>
-                                    <td class="px-6 py-4">{{ $user->gender }}</td>
-                                    <td class="px-6 py-4">{{ $user->phone_number }}</td>
-                                    <td class="px-6 py-4">{{ $user->birth_date }}</td>
-                                    <td class="px-6 py-4">{{ $user->address }}</td>
-                                    <td class="px-6 py-4">{{ $user->auth_provider }}</td>
-                                    <td class="px-6 py-4">{{ $user->role == 0 ? 'Admin' : 'User' }}</td>
-                                    <td class="px-6 py-4">
-                                        {{-- <a href="{{ route('users.show', $user->id) }}"
-                                            class="font-medium text-blue-600 hover:underline">Detail</a> --}}
-                                        <form action="{{ route('users.destroy', $user->id) }}" method="POST"
-                                            class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" onclick="return confirm('Are You Sure?')"
-                                                class="text-red-600 hover:underline">Delete</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <script>
-        document.getElementById('live-search').addEventListener('input', function() {
-            let query = this.value;
-            if (query.length > 0) {
-                fetch(`/users/search?query=${query}`, {
-                        method: 'GET',
-                        headers: {
-                            'Accept': 'application/json',
-                        },
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        // Perbarui data tabel dengan respons
-                        let tableBody = document.getElementById('user-data');
-                        tableBody.innerHTML = '';
-                        data.users.forEach(user => {
-                            let row = `
-                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                        <td class="px-6 py-4">${user.first_name}</td>
-                        <td class="px-6 py-4">${user.last_name}</td>
-                        <td class="px-6 py-4">${user.gender}</td>
-                        <td class="px-6 py-4">${user.phone_number}</td>
-                        <td class="px-6 py-4">${user.birth_date}</td>
-                        <td class="px-6 py-4">${user.address}</td>
-                        <td class="px-6 py-4">${user.auth_provider}</td>
-                        <td class="px-6 py-4">${user.role == 0 ? 'Admin' : 'User'}</td>
-                        <td class="px-6 py-4">
-                            <a href="/users/${user.id}" class="font-medium text-blue-600 hover:underline">Detail</a>
-                            <a href="/users/${user.id}/edit" class="font-medium text-yellow-600 hover:underline">Edit</a>
-                            <form action="/users/${user.id}" method="POST" class="inline">
-                                <button type="submit" onclick="return confirm('Are You Sure?')" class="text-red-600 hover:underline">Delete</button>
-                            </form>
-                        </td>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-slate-600">
+                <thead class="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-100">
+                    <tr>
+                        <th class="px-4 py-3">Nama</th>
+                        <th class="px-4 py-3">Email</th>
+                        <th class="px-4 py-3">Telepon</th>
+                        <th class="px-4 py-3">Lokasi</th>
+                        <th class="px-4 py-3">Role</th>
+                        <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
-                `;
-                            tableBody.insertAdjacentHTML('beforeend', row);
-                        });
-                    });
-            } else {
-                // Jika query kosong, ambil semua data
-                fetch('/users/search', {
-                        method: 'GET',
-                        headers: {
-                            'Accept': 'application/json',
-                        },
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        // Perbarui data tabel dengan semua pengguna
-                        let tableBody = document.getElementById('user-data');
-                        tableBody.innerHTML = '';
-                        data.users.forEach(user => {
-                            let row = `
-                    <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                        <td class="px-6 py-4">${user.first_name}</td>
-                        <td class="px-6 py-4">${user.last_name}</td>
-                        <td class="px-6 py-4">${user.gender}</td>
-                        <td class="px-6 py-4">${user.phone_number}</td>
-                        <td class="px-6 py-4">${user.birth_date}</td>
-                        <td class="px-6 py-4">${user.address}</td>
-                        <td class="px-6 py-4">${user.auth_provider}</td>
-                        <td class="px-6 py-4">${user.role == 0 ? 'Admin' : 'User'}</td>
-                        <td class="px-6 py-4">
-                            <a href="/users/${user.id}" class="font-medium text-blue-600 hover:underline">Detail</a>
-                            <a href="/users/${user.id}/edit" class="font-medium text-yellow-600 hover:underline">Edit</a>
-                            <form action="/users/${user.id}" method="POST" class="inline">
-                                <button type="submit" onclick="return confirm('Are You Sure?')" class="text-red-600 hover:underline">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                `;
-                            tableBody.insertAdjacentHTML('beforeend', row);
-                        });
-                    });
-            }
-        });
-    </script>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($users as $user)
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-semibold text-slate-900">{{ $user->full_name }}</td>
+                            <td class="px-4 py-3">{{ $user->email }}</td>
+                            <td class="px-4 py-3">{{ $user->phone_number ?: '-' }}</td>
+                            <td class="px-4 py-3 text-xs">{{ $user->address ?: '-' }}</td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ (int) $user->role === 0 ? 'bg-purple-100 text-purple-800' : 'bg-brand-sky text-brand-navy' }}">
+                                    {{ (int) $user->role === 0 ? 'Admin' : 'User' }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                                <a href="{{ route('users.show', $user->id) }}" class="text-xs font-semibold text-brand-blue hover:underline">Detail</a>
+                                <a href="{{ route('users.edit', $user->id) }}" class="text-xs font-semibold text-amber-600 hover:underline">Edit</a>
+                                <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus user ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:underline">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Data user kosong.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div>{{ $users->links() }}</div>
+    </div>
 </x-dashboard.layout>

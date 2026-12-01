@@ -438,6 +438,8 @@ class VacanciesSeeder extends Seeder
         ];
 
         foreach ($vacancies as $vacancy) {
+            $organizer = \App\Models\Organizer::find($vacancy['organizer_id']);
+            $vacancy['location'] = $vacancy['location'] ?? ($organizer?->address ?? 'Jakarta, Indonesia');
             Vacancies::create($vacancy);
         }
     }

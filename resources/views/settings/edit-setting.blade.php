@@ -1,129 +1,91 @@
-<?php
-$avatarPath = auth('web')->user()->avatar;
+@php $user = auth('web')->user(); @endphp
+<x-layout title="Edit Profil — Pathnity">
+    <div class="max-w-2xl mx-auto w-full px-4 py-8">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold text-slate-900">Edit Informasi Profil</h1>
+                <a href="{{ route('user.setting') }}" class="text-sm text-brand-blue hover:underline">&larr; Kembali</a>
+            </div>
 
-// Check if avatar is a full URL (in case of Google Auth or external avatar source)
-if (filter_var($avatarPath, FILTER_VALIDATE_URL)) {
-    $avatarUrl = $avatarPath; // Use the URL directly
-} elseif ($avatarPath && file_exists(public_path('storage/' . $avatarPath))) {
-    // If avatar exists in storage and is stored locally
-    $avatarUrl = asset('storage/' . $avatarPath);
-} else {
-    // Default avatar if no avatar is found
-    $avatarUrl = asset('/img/profile/avatar_default.png');
-}
-?>
-
-<x-layout>
-    <div class="flex container mx-auto mt-20">
-        <div class="w-3/4 bg-white p-8 shadow-md ml-auto mr-auto">
-            <form id="editForm" action="/edit-setting" method="post" accept="" enctype="multipart/form-data">
+            <form action="{{ route('user.updateProfile') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                 @csrf
-                @method('put')
-                <!-- Profile Picture -->
-                <div class="mb-4 text-center">
-                    <label class="block text-gray-600 font-semibold mb-2">Profile Picture</label>
-                    <div class="relative inline-block">
-                        <img id="profilePreview" src="{{ $avatarUrl }}" alt="Profile Picture"
-                            class="w-24 h-24 rounded-full border border-gray-300 shadow-md">
-                        <label for="profilePicture"
-                            class="absolute bottom-0 right-0 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full cursor-pointer hover:bg-blue-600 focus:ring-2 focus:ring-blue-400">
-                            Change
-                        </label>
-                        <input type="file" id="profilePicture" name="profilePicture" class="hidden" accept="image/*"
-                            onchange="previewProfilePicture(event)">
-                    </div>
-                </div>
+                @method('PUT')
 
-                <div class="grid gap-6 mb-6 md:grid-cols-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="first_name"
-                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">First
-                            Name</label>
-                        <input type="text" name="first_name" id="first_name"
-                            value="{{ old('first_name', auth('web')->user()->first_name ?? '') }}" required
-                            class="w-full border-gray-300 border rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
-                        @error('first_name')
-                            <p class="mt-2 text-pink-600 text-sm">{{ $message }}</p>
-                        @enderror
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Depan *</label>
+                        <input type="text" name="first_name" value="{{ old('first_name', $user->first_name) }}" required
+                               class="w-full rounded-xl border-slate-300 text-sm">
                     </div>
                     <div>
-                        <label for="last_name" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Last
-                            Name</label>
-                        <input type="text" name="last_name" id="last_name"
-                            value="{{ old('last_name', auth('web')->user()->last_name ?? '') }}"
-                            class="w-full border-gray-300 border rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
-                        @error('last_name')
-                            <p class="mt-2 text-pink-600 text-sm">{{ $message }}</p>
-                        @enderror
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Belakang</label>
+                        <input type="text" name="last_name" value="{{ old('last_name', $user->last_name) }}"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Headline / Status</label>
+                        <input type="text" name="headline" value="{{ old('headline', $user->headline) }}" placeholder="cth. Fullstack Developer"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Telepon</label>
+                        <input type="tel" name="phone_number" value="{{ old('phone_number', $user->phone_number) }}"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Lahir</label>
+                        <input type="date" name="birth_date" value="{{ old('birth_date', $user->birth_date?->format('Y-m-d')) }}"
+                               class="w-full rounded-xl border-slate-300 text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+                        <select name="gender" class="w-full rounded-xl border-slate-300 text-sm">
+                            <option value="">Pilih</option>
+                            <option value="Male" {{ old('gender', $user->gender) === 'Male' ? 'selected' : '' }}>Laki-laki</option>
+                            <option value="Female" {{ old('gender', $user->gender) === 'Female' ? 'selected' : '' }}>Perempuan</option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="mb-4">
-                    <label class="block text-gray-600 font-semibold mb-2">Birthday</label>
-                    <input type="date" name="birth_date"
-                        value="{{ old('birth_date', auth('web')->user()->birth_date) }}"
-                        class="w-full border-gray-300 border rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <p class="text-xs font-semibold text-slate-700">Alamat Saat Ini: <span class="text-brand-navy">{{ $user->address ?: '-' }}</span></p>
+                    <p class="text-[11px] text-slate-500">Isi dropdown di bawah hanya jika ingin mengubah wilayah domisili:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <select id="province-select" class="w-full rounded-xl border-slate-300 text-sm">
+                            <option value="">Provinsi</option>
+                        </select>
+                        <select id="city-select" class="w-full rounded-xl border-slate-300 text-sm">
+                            <option value="">Kota/Kab</option>
+                        </select>
+                        <select id="district-select" class="w-full rounded-xl border-slate-300 text-sm">
+                            <option value="">Kecamatan</option>
+                        </select>
+                    </div>
+                    <input type="hidden" name="province" id="hidden-province">
+                    <input type="hidden" name="regency" id="hidden-city">
+                    <input type="hidden" name="district" id="hidden-district">
+                    <input type="hidden" id="address">
                 </div>
 
-                <div class="mb-4">
-                    <label for="gender" class="block text-gray-600 font-semibold mb-2">Gender</label>
-                    <select name="gender"
-                        class="w-full border-gray-300 border rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                        <option value="Male"
-                            {{ old('gender', auth('web')->user()->gender) == 'Male' ? 'selected' : '' }}>Male</option>
-                        <option value="Female"
-                            {{ old('gender', auth('web')->user()->gender) == 'Female' ? 'selected' : '' }}>Female
-                        </option>
-                    </select>
-
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Profil</label>
+                        <input type="file" name="profilePicture" accept="image/*" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Sampul</label>
+                        <input type="file" name="coverImage" accept="image/*" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+                    </div>
                 </div>
 
-                <div class="mb-6">
-                    <label for="province"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Province</label>
-                    <select id="province-select" name="province" required
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:text-white">
-                        <option
-                            value="{{ old('province', auth('web')->user()->address ? explode(',', auth('web')->user()->address)[0] ?? '' : '') }}">
-                            Select Province</option>
-                    </select>
-                </div>
-
-                <div class="mb-6">
-                    <label for="regency"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Regency</label>
-                    <select id="city-select" name="regency" required
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:text-white">
-                        <option
-                            value="{{ old('province', auth('web')->user()->address ? explode(',', auth('web')->user()->address)[1] ?? '' : '') }}"
-                            disabled selected>Select Regency</option>
-                    </select>
-                </div>
-
-                <div class="mb-6">
-                    <label for="district"
-                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">District</label>
-                    <select id="district-select" name="district" required
-                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:text-white">
-                        <option
-                            value="{{ old('province', auth('web')->user()->address ? explode(',', auth('web')->user()->address)[2] ?? '' : '') }}"
-                            disabled selected>Select District</option>
-                    </select>
-                </div>
-                <input type="hidden" name="address" id="address">
-                <input type="hidden" id="hidden-province" name="province">
-                <input type="hidden" id="hidden-city" name="regency">
-                <input type="hidden" id="hidden-district" name="district">
-                <div class="text-right mt-6">
-                    <button type="submit"
-                        class="bg-green-500 text-white font-bold py-2 px-6 rounded-md hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-400">
-                        Confirm to Change
+                <div class="flex justify-end gap-3 pt-2">
+                    <a href="{{ route('user.setting') }}" class="px-4 py-2 rounded-xl border text-sm font-medium text-slate-600">Batal</a>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-orange-dark text-white font-semibold text-sm">
+                        Simpan Perubahan
                     </button>
                 </div>
             </form>
         </div>
     </div>
-
     <script src="{{ asset('js/fetchLocation.js') }}"></script>
-
 </x-layout>

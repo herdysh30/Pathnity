@@ -2,78 +2,124 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Vacancies;
 use App\Models\Application;
+use App\Models\Vacancies;
+use App\Notifications\ApplicationStageNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class DashOrgController extends Controller
 {
     public function index()
     {
-        $organizerId = auth('organizer')->id();
+        $organizerId = Auth::guard('organizer')->id();
 
         $workers = Application::with(['user', 'vacancy'])
-            ->whereHas('vacancy', function ($query) use ($organizerId) {
-                $query->where('organizer_id', $organizerId)
-                    ->where('status', 0); // Lowongan sudah inactive
-            })
-            ->where('status', 'accepted') // Aplikasi diterima
-            ->get();
-        // Ambil data lowongan berdasarkan status
-        $activeVacancies = Vacancies::with(['category', 'type', 'applications'])
-            ->where('status', 1) // Hanya lowongan aktif
-            ->where('organizer_id', auth('organizer')->id())
+            ->whereHas('vacancy', fn ($q) => $q->where('organizer_id', $organizerId))
+            ->where('status', 'accepted')
+            ->latest()
+            ->take(10)
             ->get();
 
-        $inactiveVacancies = Vacancies::with(['category', 'type', 'applications'])
-            ->where('status', 0) // Hanya lowongan tidak aktif
-            ->where('organizer_id', auth('organizer')->id())
+        $activeVacancies = Vacancies::with(['category', 'type'])
+            ->withCount('applications')
+            ->where('status', true)
+            ->where('organizer_id', $organizerId)
+            ->latest()
             ->get();
 
-        // Kirim data ke view
-        return view('dashorg.dashorg', compact('activeVacancies', 'inactiveVacancies', 'workers'));
+        $inactiveVacancies = Vacancies::with(['category', 'type'])
+            ->withCount('applications')
+            ->where('status', false)
+            ->where('organizer_id', $organizerId)
+            ->latest()
+            ->get();
+
+        $stats = [
+            'active_vacancies' => $activeVacancies->count(),
+            'inactive_vacancies' => $inactiveVacancies->count(),
+            'total_applicants' => Application::whereHas('vacancy', fn ($q) => $q->where('organizer_id', $organizerId))->count(),
+            'workers_count' => Application::whereHas('vacancy', fn ($q) => $q->where('organizer_id', $organizerId))->where('status', 'accepted')->count(),
+        ];
+
+        return view('dashorg.dashorg', compact('activeVacancies', 'inactiveVacancies', 'workers', 'stats'));
     }
 
-    public function destroyVacancy($id)
+    public function seeApplicants(Request $request, Vacancies $vacancy)
     {
-        $vacancy = Vacancies::findOrFail($id);
-        $vacancy->delete();
+        abort_if((int) $vacancy->organizer_id !== (int) Auth::guard('organizer')->id(), 403);
 
-        return redirect('/dashorg')->with('success', 'Vacancy berhasil dihapus.');
-    }
+        $vacancy->load(['category', 'type']);
 
-    public function seeApplicants(Vacancies $vacancy)
-    {
-        // Ambil semua pelamar berdasarkan lowongan
-        $applicants = $vacancy->applications()->with('user')->get(); // Pastikan ada relasi applications dan user di model Vacancies
+        $query = $vacancy->applications()->with('user')->latest();
+        if ($request->filled('status') && in_array($request->status, Application::STATUSES, true)) {
+            $query->where('status', $request->status);
+        }
 
-        return view('dashorg.see-aplicants', [
-            'vacancy' => $vacancy,
-            'applicants' => $applicants
-        ]);
+        $applicants = $query->paginate(15)->withQueryString();
+
+        return view('dashorg.see-aplicants', compact('vacancy', 'applicants'));
     }
 
     public function workers()
     {
-        $organizerId = auth('organizer')->id();
+        $organizerId = Auth::guard('organizer')->id();
 
-        // Mengambil pekerja yang diterima (status = 'accepted') dan lowongan sudah inactive (status = 0)
         $workers = Application::with(['user', 'vacancy'])
-            ->whereHas('vacancy', function ($query) use ($organizerId) {
-                $query->where('organizer_id', $organizerId)
-                    ->where('status', 0);
-            })
+            ->whereHas('vacancy', fn ($q) => $q->where('organizer_id', $organizerId))
             ->where('status', 'accepted')
-            ->get();
+            ->latest()
+            ->paginate(15);
 
-        return view('dashorg.dashorg', compact('workers'));
+        return view('dashorg.seemore-worker', compact('workers'));
     }
 
-    public function fireWorker($id)
+    public function activeVacancies()
     {
-        $application = Application::findOrFail($id);
+        $organizerId = Auth::guard('organizer')->id();
+
+        $vacancies = Vacancies::with(['category', 'type'])
+            ->withCount('applications')
+            ->where('organizer_id', $organizerId)
+            ->where('status', true)
+            ->latest()
+            ->paginate(15);
+
+        return view('dashorg.seemore-activevacancies', compact('vacancies'));
+    }
+
+    public function waitingApplicants()
+    {
+        $organizerId = Auth::guard('organizer')->id();
+
+        $applicants = Application::with(['user', 'vacancy'])
+            ->whereHas('vacancy', fn ($q) => $q->where('organizer_id', $organizerId))
+            ->whereIn('status', ['pending', 'interview'])
+            ->latest()
+            ->paginate(15);
+
+        return view('dashorg.seemore-waiting', compact('applicants'));
+    }
+
+    public function fireWorker(Application $application)
+    {
+        $application->loadMissing(['vacancy.organizer', 'user']);
+        abort_if((int) $application->vacancy?->organizer_id !== (int) Auth::guard('organizer')->id(), 403);
+
         $application->update(['status' => 'fired']);
 
-        return redirect()->back()->with('success', 'Worker has been fired.');
+        $orgName = $application->vacancy->organizer?->organization_name ?? 'Organizer';
+        $application->user?->notify(new ApplicationStageNotification(
+            title: 'Career Status Ended',
+            message: "Your position as {$application->vacancy->title} at {$orgName} has been marked as ended.",
+            stage: 'fired',
+            applicationId: $application->id,
+            vacancyId: $application->vacancy_id,
+            vacancyTitle: $application->vacancy->title,
+            actorName: $orgName,
+            url: route('career.detail', $application->id),
+        ));
+
+        return redirect()->back()->with('success', 'Worker status updated to ended.');
     }
 }
